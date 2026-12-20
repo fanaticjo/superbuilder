@@ -1,0 +1,8 @@
+[project]
+name = "superbuilder"
+version = "0.1.0"
+description = "Repo-local autonomous spec-writing agent: templates, skills, review gates and the vendored Graphify code-graph engine."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit", "tests/integration"]

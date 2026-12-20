@@ -1,0 +1,26 @@
+# Tasks — superbuilder spec-writing agent
+
+- [x] T1. Spec, bugfix and templates
+  - [x] T1.1 Write `.kiro/specs/superbuilder-agent/requirements.md` (EARS stories, bugfix workflow, non-goals)
+  - [x] T1.2 Write `design.md` including the `## Tradeoffs` section
+  - [x] T1.3 Add `templates/requirements.md.tpl`, `templates/design.md.tpl`, `templates/tasks.md.tpl`, `templates/bugfix.md.tpl`
+- [x] T2. Repo organization
+  - [x] T2.1 Add `AGENTS.md` operating rules and `GLOSSARY.md` vocabulary
+  - [x] T2.2 Add `docs/adr/0001`, `docs/adr/0002` backing tradeoffs T1 and T3
+  - [x] T2.3 Add `docs/aws-context.md` (Agent Toolkit MCP + prescriptive guidance)
+- [x] T3. Agent and skills content
+  - [x] T3.1 Add `agents/sr-engineer.json` reviewer definition
+  - [x] T3.2 Add `skills/spec-writer/SKILL.md` pipeline skill
+  - [x] T3.3 Add `skills/codebase-creation/SKILL.md` scaffolding skill
+- [x] T4. Graphify stage with tests
+  - [x] T4.1 Add `scripts/fetch-deps.sh`: clones/pulls Graphify-Labs/graphify and every skill source into gitignored `.deps/`, syncs used skills into the crew store, installs the graphify CLI (`graphifyy`)
+  - [x] T4.2 Implement `scripts/graphify_runner.py` (locates the CLI, runs `update <root> --force`, returns graph.json path) — unit tests: `tests/unit/test_graphify_runner.py`
+  - [x] T4.3 Integration test building a fixture tree's graph: `tests/integration/test_graphify_build.py` — command: `python3 -m pytest` from the repo root
+- [x] T5. Review gates on this spec
+  - [x] T5.1 Apply `ponytail` lens (smallest complete change) and record the pass
+  - [x] T5.2 Apply `asd-ste100` lens to artifact wording and record the pass
+  - [x] T5.3 Apply `grill-with-docs` lenses (grilling questions + domain model) and fold answers in
+  - [x] T5.4 Apply `sr-engineer` review from `agents/sr-engineer.json`; record comments in design `## Review log`
+- [ ] T6. Later phase: runtime review by separate spawned agents (sr-engineer, grill pass)
+- [ ] T7. Later phase: wire AWS Agent Toolkit MCP context into the crew per `docs/aws-context.md`
+- [ ] T8. Later phase: use superbuilder to spec and scaffold its first external project end to end
