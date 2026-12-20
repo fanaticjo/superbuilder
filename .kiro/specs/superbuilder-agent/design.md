@@ -1,10 +1,13 @@
 # Design — superbuilder spec-writing agent
 
 ## 1. System overview
-superbuilder is a repo-local autonomous spec writer. Given a project idea or an
-existing codebase, it runs research, asks only material follow-up questions,
-understands the code through a generated graph, writes requirements/design/tasks
-from templates, passes multi-lens review gates, and then implements with tests.
+superbuilder is a repo-local autonomous agent that writes specs and implements
+them. Given a project idea or an existing codebase, it runs research, asks only
+material follow-up questions, understands the code through a generated graph,
+writes requirements/design/tasks from templates, passes multi-lens review gates,
+and then implements with tests. Repo-local means every artifact (templates,
+skills, reviewer agents, scripts, tests, specs) lives inside the cloned
+repository, so the owner and collaborators share one context.
 
 ## 2. Pipeline (state machine)
 ```
@@ -65,7 +68,7 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 | # | Choice | Alternatives considered | Why this wins here |
 |---|---|---|---|
 | T1 | Everything lives inside the superbuilder repo | split content repo + tool repo; Kiro power marketplace | one clone carries templates, skills, agents, scripts, tests and specs; user ruling this turn |
-| T2 | Markdown-driven MVP, no daemon/UI | hosted service; IDE plugin | the deliverable is artifacts plus small deterministic scripts; smallest complete change |
+| T2 | Markdown-driven MVP, no daemon/UI | hosted service; superbuilder as a loadable agent definition in Kiro/Claude | the deliverable is artifacts plus small deterministic scripts; smallest complete change |
 | T3 | External sources maintained as git clones behind `scripts/fetch-deps.sh` | vendoring trimmed copies into this repo (ADR-0003, amended); hand-copying skill folders on every change | one command refreshes every third-party skill and the engine; upstream commits become the changelog; nothing upstream duplicates into this repo's history (ADR-0004) |
 | T4 | Review gates run as skill lenses inside one session in the MVP; `agents/sr-engineer.json` ships for later separate spawning | spawning three isolated reviewer agents now; no automated gates, human review only | keeps MVP single-process; same review questions apply; spawning is additive later; no-gates alternative rejected because it removes the simpler-design check and the multi-lens coverage that caught missing alternatives in this spec's own design |
 | T5 | AWS stays documented context plus a later wiring task (T-below) | wire `aws-core` MCP into the crew now | no AWS work is in the MVP path; context doc keeps the integration one task away |
