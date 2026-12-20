@@ -51,10 +51,19 @@ context clone. Re-run it to refresh; upstream commits are the changelog.
 
 ## Installing and using superbuilder
 
-1. Clone this repository
-2. Run `sh scripts/fetch-deps.sh` to fetch external skills and the graphify engine
-3. In Kiro Crew or Claude: load `agents/superbuilder.json` as your agent definition
-4. Tell the agent to load the `spec-writer` skill and run it on your project
+**Quick start:**
+
+```bash
+git clone https://github.com/fanaticjo/superbuilder.git
+cd superbuilder
+sh scripts/fetch-deps.sh
+kirocrew agent create superbuilder --from agents/superbuilder.json
+kirocrew chat --agent superbuilder
+```
+
+Then in the chat: `Load the spec-writer skill and write a spec for [your project].`
+
+See `INSTALL.md` for detailed installation steps, dashboard setup, troubleshooting, and team onboarding.
 
 ## Installing skills elsewhere
 
