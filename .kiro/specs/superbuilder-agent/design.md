@@ -10,6 +10,8 @@ skills, reviewer agents, scripts, tests, specs) lives inside the cloned
 repository, so the owner and collaborators share one context.
 
 ## 2. Pipeline (state machine)
+
+**Feature spec pipeline:**
 ```
 idea/codebase
   -> research (kirocrew-research agent or local/web research; sources recorded)
@@ -23,6 +25,21 @@ idea/codebase
   -> unit + integration tests per functional use case
   -> ponytail + thermo-nuclear code-quality passes
 ```
+
+**Bugfix pipeline (separate skill: dev-bugfix-workflow):**
+```
+reproduce defect
+  -> write bugfix.md from template (current/expected/unchanged behavior, constraints)
+  -> graphify (find root cause via code graph)
+  -> root cause analysis (cite graph)
+  -> implement fix (smallest change)
+  -> 3 test types (reproduction, fix validation, regression)
+  -> review gates (same as features)
+  -> approval
+  -> post-fix passes (ponytail, thermo-nuclear)
+  -> document (commit hash, blast radius, follow-up)
+```
+
 Markdown artifacts are the contract between stages; each stage reads and writes
 files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 `agents/`, `scripts/`, `docs/`, `tests/`.
@@ -31,8 +48,10 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 | Component | Responsibility |
 |---|---|
 | `templates/*.tpl` | the fixed artifact shape: requirements (EARS), design (with `## Tradeoffs`), tasks, bugfix (defect, fix, unchanged behavior) |
-| `skills/spec-writer/SKILL.md` | the pipeline instructions an agent loads to run superbuilder end to end |
+| `skills/spec-writer/SKILL.md` | feature spec pipeline instructions — research, graphify, write requirements/design/tasks, review gates, implement |
+| `skills/dev-bugfix-workflow/SKILL.md` | bugfix pipeline instructions — reproduce, write bugfix.md, root cause via graph, fix with 3 test types, review gates |
 | `skills/codebase-creation/SKILL.md` | scaffolding rules for new codebases created from approved tasks |
+| `agents/superbuilder.json` | main agent definition that loads spec-writer or dev-bugfix-workflow |
 | `agents/sr-engineer.json` | senior-engineer reviewer agent definition for the review gate |
 | `scripts/graphify_runner.py` | thin runner: locates and invokes the graphify CLI (`graphify update <root> --force`) and returns the graph.json path |
 | `.deps/` (gitignored) | clones of every external source named in `scripts/fetch-deps.sh`: graphify, the ponytail suite, the thermo-nuclear skills, the Matt Pocock skills used here, asd-ste100, and the AWS Agent Toolkit context |
@@ -73,6 +92,7 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 | T4 | Review gates run as skill lenses inside one session in the MVP; `agents/sr-engineer.json` ships for later separate spawning | spawning three isolated reviewer agents now; no automated gates, human review only | keeps MVP single-process; same review questions apply; spawning is additive later; no-gates alternative rejected because it removes the simpler-design check and the multi-lens coverage that caught missing alternatives in this spec's own design |
 | T5 | AWS stays documented context plus a later wiring task (T-below) | wire `aws-core` MCP into the crew now | no AWS work is in the MVP path; context doc keeps the integration one task away |
 | T6 | One spec for the agent itself; per-project specs later | mega-spec covering future phases | one spec per feature, per Kiro best practice; keeps review focused |
+| T7 | Separate bugfix workflow skill (dev-bugfix-workflow) | bugfix steps embedded in spec-writer skill | bugfix has its own 10-stage process (reproduce, root cause, 3 test types, blast radius); keeping it in spec-writer would mix two workflows; separate skill lets users load only what they need |
 
 Simpler-design check (thermo-nuclear style, applied at design time): no layer,
 queue or abstraction exists in this design that the pipeline does not already

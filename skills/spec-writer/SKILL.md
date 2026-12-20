@@ -1,13 +1,16 @@
 ---
 name: spec-writer
-description: Run the superbuilder spec pipeline end to end — research first, ask only material questions, build the code graph with graphify, write requirements/design/tasks from templates/ with a Tradeoffs section in every design, pass the grill-with-docs, sr-engineer, ponytail and asd-ste100 review gates, then implement with unit and integration tests and finish with ponytail and thermo-nuclear code-quality passes. Use when asked to write, review or implement a spec the superbuilder way.
-triggers: write a spec, spec this project, superbuilder spec, run the spec pipeline, requirements design tasks
+description: Run the superbuilder spec pipeline end to end for new features — research first, ask only material questions, build the code graph with graphify, write requirements/design/tasks from templates/ with a Tradeoffs section in every design, pass the grill-with-docs, sr-engineer, ponytail and asd-ste100 review gates, then implement with unit and integration tests and finish with ponytail and thermo-nuclear code-quality passes. For bugs, use dev-bugfix-workflow skill instead.
+triggers: write a spec, spec this project, superbuilder spec, run the spec pipeline, requirements design tasks, new feature spec
 inject_on_trigger: false
 ---
 
 # Spec-writer pipeline (superbuilder)
 
 Work from the repo root. Every artifact stays inside the repo.
+
+**For bugs:** Use the `dev-bugfix-workflow` skill instead (loads
+`skills/dev-bugfix-workflow/SKILL.md`). This skill is for new features only.
 
 ## Stages, in order
 
@@ -18,19 +21,16 @@ Work from the repo root. Every artifact stays inside the repo.
    each with a recommended default. For anything else, pick the default and
    write it into the design's tradeoff table.
 3. **Code understanding.** If a codebase exists, build its code graph:
-   `python3 scripts/graphify_runner.py <repo-root>` (engine: vendored
-   `vendor/graphify`, Graphify-Labs/graphify, tree-sitter AST, no LLM). Read
-   `graphify-out/GRAPH_REPORT.md` and query `graph.json` (explain/path/query)
-   instead of grepping when the graph exists. If no codebase exists, note that
-   in the design and move on.
+   `python3 scripts/graphify_runner.py <repo-root>` (engine from PyPI as
+   `graphifyy`, tree-sitter AST, no LLM). Read `graphify-out/GRAPH_REPORT.md`
+   and query `graph.json` (explain/path/query) instead of grepping when the
+   graph exists. If no codebase exists, note that in the design and move on.
 4. **Spec write.** Copy `templates/requirements.md.tpl`,
-   `templates/design.md.tpl`, `templates/tasks.md.tpl` (bug reports start from
-   `templates/bugfix.md.tpl`: current defect, expected fix, unchanged behavior,
-   constraints, root cause, proving tests) into `.kiro/specs/<spec-name>/` and
-   fill them. Requirements use EARS (`WHEN ... THEN the system SHALL ...`). The
-   design MUST contain a `## Tradeoffs` table:
-   choice, alternatives considered, why the choice wins here; include a
-   simpler-design check line naming any simpler design kept or rejected.
+   `templates/design.md.tpl`, `templates/tasks.md.tpl` into
+   `.kiro/specs/<spec-name>/` and fill them. Requirements use EARS
+   (`WHEN ... THEN the system SHALL ...`). The design MUST contain a
+   `## Tradeoffs` table: choice, alternatives considered, why the choice wins
+   here; include a simpler-design check line naming any simpler design kept or rejected.
 5. **Review gates.** Apply, in order: `grill-with-docs` (grilling questions
    plus domain-modeling: GLOSSARY.md terms and docs/adr/ entries for settled
    decisions), the sr-engineer reviewer (`agents/sr-engineer.json` prompt), the

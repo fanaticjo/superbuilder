@@ -22,14 +22,15 @@ whole onboarding.
   `scripts/graphify_runner.py` over it and use the emitted code graph as spec
   input.
 
-### US-2 Bugfix workflow
-- Story: As a developer, I want superbuilder to fix bugs through the same
-  pipeline, so that fixes keep root cause, regression scope and proof together.
-- WHEN the user reports a bug THEN the system SHALL write
-  `.kiro/specs/<spec-name>/bugfix.md` from `templates/bugfix.md.tpl` with
-  current behavior (defect), expected behavior, unchanged behavior and
-  constraints before any code changes.
-- WHEN a codebase exists THEN the system SHALL run
+### US-2 Bugfix workflow skill
+- Story: As a developer, I want a separate bugfix workflow skill, so that bug
+  fixing follows its own process distinct from feature specs.
+- WHEN the user reports a bug THEN the system SHALL load the
+  `skills/dev-bugfix-workflow/SKILL.md` skill (not spec-writer).
+- WHEN the bugfix skill runs THEN it SHALL write `.kiro/specs/<bug-name>/bugfix.md`
+  from `templates/bugfix.md.tpl` with current behavior (defect), expected
+  behavior, unchanged behavior and constraints before any code changes.
+- WHEN a codebase exists THEN the bugfix skill SHALL run
   `scripts/graphify_runner.py` over it and cite the graph when identifying root
   cause.
 - WHEN the fix is implemented THEN it SHALL carry three test types: (1) a
@@ -43,10 +44,10 @@ whole onboarding.
   a spec, and say so.
 
 ### US-3 Templates folder
-- WHEN a new spec starts THEN the system SHALL copy `templates/requirements.md.tpl`,
-  `templates/design.md.tpl` and `templates/tasks.md.tpl` (or
-  `templates/bugfix.md.tpl` for a bug fix) as the starting artifacts, so every
-  spec follows one shape.
+- WHEN a new feature spec starts THEN the system SHALL copy
+  `templates/requirements.md.tpl`, `templates/design.md.tpl` and
+  `templates/tasks.md.tpl` as the starting artifacts.
+- WHEN a bug fix starts THEN the system SHALL copy `templates/bugfix.md.tpl`.
 - WHEN a template is updated THEN subsequent specs SHALL use the updated shape;
   in-flight specs keep the copied templates unless manually refreshed.
 
