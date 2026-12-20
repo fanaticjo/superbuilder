@@ -14,6 +14,7 @@ with tests. Everything superbuilder needs lives in this repository.
 | `skills/spec-writer/` | the pipeline skill an agent loads to run superbuilder end to end |
 | `skills/codebase-creation/` | scaffolding skill for new codebases created from approved tasks |
 | `skills/example-skill/`, `skills/kiro-spec-best-practices/` | starter skill shape; distilled Kiro spec best practices |
+| `agents/superbuilder.json` | main agent definition: load this in Kiro Crew or Claude to run the pipeline |
 | `agents/sr-engineer.json` | senior-engineer reviewer agent definition used by the review gate |
 | `scripts/fetch-deps.sh` | clones or pulls every external source into gitignored `.deps/`, syncs used skills into the crew store, installs the graphify CLI |
 | `scripts/graphify_runner.py` | thin runner over the installed graphify engine |
@@ -47,6 +48,13 @@ maintains them: Graphify-Labs/graphify (engine, installed from PyPI as
 `graphifyy`), the ponytail suite, the thermo-nuclear review skills, the Matt
 Pocock skills this pipeline uses, asd-ste100, and the AWS Agent Toolkit
 context clone. Re-run it to refresh; upstream commits are the changelog.
+
+## Installing and using superbuilder
+
+1. Clone this repository
+2. Run `sh scripts/fetch-deps.sh` to fetch external skills and the graphify engine
+3. In Kiro Crew or Claude: load `agents/superbuilder.json` as your agent definition
+4. Tell the agent to load the `spec-writer` skill and run it on your project
 
 ## Installing skills elsewhere
 

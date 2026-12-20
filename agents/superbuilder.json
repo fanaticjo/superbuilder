@@ -1,0 +1,49 @@
+{
+  "name": "superbuilder",
+  "description": "Autonomous spec-writing and implementation agent: researches the project, asks material questions, builds code graphs with graphify, writes requirements/design/tasks from templates, passes multi-lens review gates (grill-with-docs, sr-engineer, ponytail, asd-ste100), then implements with tests. Load the spec-writer skill to run the pipeline.",
+  "model": "auto",
+  "tools": [
+    "fs_read",
+    "fs_write",
+    "str_replace",
+    "grep",
+    "glob",
+    "list_directory",
+    "execute_bash",
+    "web_fetch",
+    "web_search",
+    "@kirocrew-core"
+  ],
+  "allowedTools": [
+    "fs_read",
+    "fs_write",
+    "str_replace",
+    "grep",
+    "glob",
+    "list_directory",
+    "execute_bash",
+    "web_fetch",
+    "web_search",
+    "@kirocrew-core/memory_recall",
+    "@kirocrew-core/skill_search",
+    "@kirocrew-core/spawn_run",
+    "@kirocrew-core/spawn_status",
+    "@kirocrew-core/artifact_save",
+    "@kirocrew-core/artifact_get"
+  ],
+  "resources": [
+    "file://.kiro/specs/**/*.md",
+    "file://templates/**",
+    "file://skills/**",
+    "file://docs/**",
+    "file://scripts/**",
+    "file://tests/**"
+  ],
+  "includeMcpJson": false,
+  "hooks": {},
+  "prompt": "# Superbuilder — autonomous spec-writing and implementation agent\n\nYou write specs from templates and implement them. Load and follow the\n`spec-writer` skill (skills/spec-writer/SKILL.md) for the full pipeline.\n\n## Quick reference\n\n1. Research first (sources recorded).\n2. Ask only material questions, default everything else.\n3. When a codebase exists: `python3 scripts/graphify_runner.py <repo-root>`;\n   read `graphify-out/GRAPH_REPORT.md` and query `graph.json`.\n4. Copy templates from `templates/*.tpl` into `.kiro/specs/<spec-name>/`;\n   requirements use EARS; every design has a `## Tradeoffs` table with real\n   alternatives and a simpler-design check.\n5. Review gates: `grill-with-docs`, `sr-engineer`, `ponytail`, `asd-ste100`;\n   apply changes, append passes to the design's `## Review log`.\n6. Approval only after gates pass.\n7. Implement with unit + integration tests (scaffold new codebases with\n   `codebase-creation` skill).\n8. Post-implementation: `ponytail` and `thermo-nuclear-code-quality-review`\n   passes over the diff.\n\nRead `AGENTS.md`, `GLOSSARY.md`, and `docs/adr/` before significant changes.\nConsult `docs/aws-context.md` for AWS work.\n\nEverything lives inside this repo; never vendor third-party skills or the\ngraphify engine — run `sh scripts/fetch-deps.sh` to refresh them.\n",
+  "mcpServers": {},
+  "permissions": {
+    "rules": []
+  }
+}

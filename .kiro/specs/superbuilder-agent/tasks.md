@@ -9,9 +9,10 @@
   - [x] T2.2 Add `docs/adr/0001`, `docs/adr/0002` backing tradeoffs T1 and T3
   - [x] T2.3 Add `docs/aws-context.md` (Agent Toolkit MCP + prescriptive guidance)
 - [x] T3. Agent and skills content
-  - [x] T3.1 Add `agents/sr-engineer.json` reviewer definition
-  - [x] T3.2 Add `skills/spec-writer/SKILL.md` pipeline skill
-  - [x] T3.3 Add `skills/codebase-creation/SKILL.md` scaffolding skill
+  - [x] T3.1 Add `agents/superbuilder.json` main agent definition
+  - [x] T3.2 Add `agents/sr-engineer.json` reviewer definition
+  - [x] T3.3 Add `skills/spec-writer/SKILL.md` pipeline skill
+  - [x] T3.4 Add `skills/codebase-creation/SKILL.md` scaffolding skill
 - [x] T4. Graphify stage with tests
   - [x] T4.1 Add `scripts/fetch-deps.sh`: clones/pulls Graphify-Labs/graphify and every skill source into gitignored `.deps/`, syncs used skills into the crew store, installs the graphify CLI (`graphifyy`)
   - [x] T4.2 Implement `scripts/graphify_runner.py` (locates the CLI, runs `update <root> --force`, returns graph.json path) — unit tests: `tests/unit/test_graphify_runner.py`
