@@ -11,7 +11,7 @@ from templates, passes multi-lens review gates, and then implements with tests.
 idea/codebase
   -> research (kirocrew-research agent or local/web research; sources recorded)
   -> follow-up questions (material decisions only, with defaults)
-  -> graphify (scripts/graphify.py over a codebase, when one exists)
+  -> graphify (scripts/graphify_runner.py shells out to graphify CLI over a codebase, when one exists)
   -> spec write from templates/ (requirements -> design -> tasks)
   -> review gates (grill-with-docs, sr-engineer, ponytail, asd-ste100)
   -> apply review comments, re-check tradeoffs and simpler designs
@@ -37,7 +37,7 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 | `docs/aws-context.md` | AWS Agent Toolkit MCP context and prescriptive-guidance links |
 | `docs/adr/` | decision records backing the design's tradeoff entries |
 | `GLOSSARY.md`, `AGENTS.md` | shared vocabulary and agent operating rules |
-| `tests/` | unit and integration coverage for `graphify.py` |
+| `tests/` | unit and integration coverage for `graphify_runner.py` |
 
 ## 4. Data flow
 1. Research output lands in the spec session context with source URLs/paths.
@@ -54,8 +54,9 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 - Review disagreement: the human's ruling wins; the design records it as an ADR.
 
 ## 6. Testing strategy
-- Unit: the runner's command construction and output path (tests/unit).
-- Integration: run the vendored engine through the runner over a fixture tree,
+- Unit: the runner helpers (command build, output path, binary location fallback)
+  tested in tests/unit/test_graphify_runner.py.
+- Integration: run the graphify CLI through the runner over a fixture tree,
   asserting graph.json exists and carries nodes (tests/integration).
 - Functional use case: spec-write pipeline exercised on this very repo — its own
   spec and organization are the acceptance artifact.
@@ -66,7 +67,7 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 | T1 | Everything lives inside the superbuilder repo | split content repo + tool repo; Kiro power marketplace | one clone carries templates, skills, agents, scripts, tests and specs; user ruling this turn |
 | T2 | Markdown-driven MVP, no daemon/UI | hosted service; IDE plugin | the deliverable is artifacts plus small deterministic scripts; smallest complete change |
 | T3 | External sources maintained as git clones behind `scripts/fetch-deps.sh` | vendoring trimmed copies into this repo (ADR-0003, amended); hand-copying skill folders on every change | one command refreshes every third-party skill and the engine; upstream commits become the changelog; nothing upstream duplicates into this repo's history (ADR-0004) |
-| T4 | Review gates run as skill lenses inside one session in the MVP; `agents/sr-engineer.json` ships for later separate spawning | spawning three isolated reviewer agents now | keeps MVP single-process; same review questions apply; spawning is additive later |
+| T4 | Review gates run as skill lenses inside one session in the MVP; `agents/sr-engineer.json` ships for later separate spawning | spawning three isolated reviewer agents now; no automated gates, human review only | keeps MVP single-process; same review questions apply; spawning is additive later; no-gates alternative rejected because it removes the simpler-design check and the multi-lens coverage that caught missing alternatives in this spec's own design |
 | T5 | AWS stays documented context plus a later wiring task (T-below) | wire `aws-core` MCP into the crew now | no AWS work is in the MVP path; context doc keeps the integration one task away |
 | T6 | One spec for the agent itself; per-project specs later | mega-spec covering future phases | one spec per feature, per Kiro best practice; keeps review focused |
 
@@ -100,3 +101,17 @@ one fetch script for external sources.
   from the repo; `scripts/fetch-deps.sh` becomes the single maintenance path for
   external skills and the engine, so nothing third-party duplicates into this
   repo's history.
+- `thermo-nuclear-code-quality-review`, 2026-12-19: 8 changes applied — (1)
+  requirements.md US-1: removed stale `vendor/graphify` reference, now says
+  "SHALL run `scripts/graphify_runner.py`"; (2) requirements.md US-2: completed
+  bugfix workflow with graphify run when codebase exists, 3 test types
+  (reproduction, fix validation, regression), and review gates; (3) requirements.md
+  US-3: clarified in-flight specs keep copied templates unless manually refreshed;
+  (4) design.md § 2 pipeline: replaced `scripts/graphify.py` with
+  `graphify_runner.py (shells out to graphify CLI)`; (5) design.md § 3 tests/
+  row: replaced `graphify.py` with `graphify_runner.py`; (6) design.md § 6:
+  tightened unit test claim to "runner helpers (command build, output path,
+  binary location fallback)"; (7) design.md § 7 T4: added simpler alternative
+  "no automated gates, human review only" with rejection reason; (8) docs/adr/0002:
+  prepended status "superseded by ADR-0003 before implementation; retained for
+  commit trail". Verdict: APPROVE.

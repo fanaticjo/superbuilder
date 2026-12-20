@@ -19,9 +19,8 @@ whole onboarding.
   follow-up questions that materially change the spec (existing codebase,
   knowledge base, stack, scope), each with a recommended default.
 - WHEN the user supplies an existing codebase path THEN the system SHALL run
-  `scripts/graphify_runner.py` over it — the vendored Graphify engine
-  (`vendor/graphify`, Graphify-Labs/graphify) — and use the emitted code graph
-  as spec input.
+  `scripts/graphify_runner.py` over it and use the emitted code graph as spec
+  input.
 
 ### US-2 Bugfix workflow
 - Story: As a developer, I want superbuilder to fix bugs through the same
@@ -30,8 +29,16 @@ whole onboarding.
   `.kiro/specs/<spec-name>/bugfix.md` from `templates/bugfix.md.tpl` with
   current behavior (defect), expected behavior, unchanged behavior and
   constraints before any code changes.
-- WHEN the fix is implemented THEN it SHALL carry tests proving the bug is
-  reproducible, the fix works and unchanged behavior survives.
+- WHEN a codebase exists THEN the system SHALL run
+  `scripts/graphify_runner.py` over it and cite the graph when identifying root
+  cause.
+- WHEN the fix is implemented THEN it SHALL carry three test types: (1) a
+  reproduction test proving the defect exists, (2) a fix validation test proving
+  the expected behavior now works, (3) regression tests proving unchanged
+  behavior survives.
+- WHEN the fix is ready THEN the system SHALL run the same review gates as a
+  feature spec (`grill-with-docs`, `sr-engineer`, `ponytail`, `asd-ste100`)
+  before approval.
 - WHEN a quick one-line fix suffices THEN the system MAY fix it in chat without
   a spec, and say so.
 
@@ -40,7 +47,8 @@ whole onboarding.
   `templates/design.md.tpl` and `templates/tasks.md.tpl` (or
   `templates/bugfix.md.tpl` for a bug fix) as the starting artifacts, so every
   spec follows one shape.
-- WHEN a template is updated THEN subsequent specs SHALL use the updated shape.
+- WHEN a template is updated THEN subsequent specs SHALL use the updated shape;
+  in-flight specs keep the copied templates unless manually refreshed.
 
 ### US-4 Tradeoffs in design
 - WHEN the design artifact is written THEN it SHALL contain a `## Tradeoffs`

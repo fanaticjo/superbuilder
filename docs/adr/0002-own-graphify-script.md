@@ -1,6 +1,6 @@
 # ADR 0002 — Own stdlib graphify script
 
-- **Status**: accepted
+- **Status**: superseded by ADR-0003 before implementation; retained for commit trail
 - **Context**: the pipeline needs code understanding for existing codebases. No
   `graphify` binary exists on this machine, and a tree-sitter/LSP stack adds
   runtime dependencies for an MVP.
