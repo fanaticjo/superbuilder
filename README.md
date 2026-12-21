@@ -37,7 +37,9 @@ fresh clone (even when a local codebase exists)
   -> spec-writer writes artifacts
      bug: bugfix.md
      development: requirements/design/tasks
-  -> shared: review gates -> approval -> implementation
+  -> shared: automated review gates -> apply findings
+  -> shared: human review and approval
+  -> shared: implementation
   -> tests: bug 3 types; development unit + integration
   -> shared: ponytail + thermo-nuclear passes
   -> feature branch -> one squashed commit -> pull request
@@ -63,9 +65,9 @@ bash tests/test_agent_definition.sh      # agent and workflow contract checks
   and update the PR branch with `git push --force-with-lease`.
 - Save durable corrections, preferences and important lessons with `learn_add`.
   Keep project decisions in specs and ADRs.
-- Build graph context before a bugfix spec whenever a codebase exists.
-- Use `spec-writer` for every `requirements.md`, `design.md`, `tasks.md` and
-  `bugfix.md`.
+- Run every automated review gate immediately after the spec is written. Apply
+  findings before asking for human approval. Human comments trigger another
+  automated pass.
 
 ## External sources
 

@@ -36,16 +36,20 @@ shared: task intake -> fresh clone -> classify
   -> shared: research -> graph context
   -> bug only: root cause
   -> spec-writer writes artifacts (bugfix.md or requirements/design/tasks)
-  -> shared: review gates -> approval -> implement
-  -> tests: bug 3 types; development unit + integration
+  -> shared: automated review gates -> apply findings
+  -> shared: human review and approval
+  -> shared: implement -> tests
   -> shared: post-implementation passes -> PR
 ```
 
 `spec-writer` writes spec artifacts only. `dev-bugfix-workflow` owns the process
-for both task types and supplies the evidence spec-writer needs. The workflow
-shares review gates, approval, implementation passes and delivery. The only
-bifurcation is bug reproduction/root cause, the spec artifact type and the test
-types.
+for both task types and supplies the evidence spec-writer needs. As soon as
+spec-writer returns, the workflow runs every automated review gate and applies
+accepted findings. Only after all gates pass does it present the spec and review
+log to the human. Human comments trigger another automated review pass before
+implementation. The workflow shares review gates, approval, implementation
+passes and delivery. The only bifurcation is bug reproduction/root cause, the
+spec artifact type and the test types.
 
 Durable corrections and important lessons go to `learn_add`. Project-specific
 decisions also land in the spec or an ADR. All repository changes travel
@@ -64,7 +68,7 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 | `skills/dev-bugfix-workflow/SKILL.md` | Complete workflow for development and bug fixes with one bifurcation: shared context/research/graph, review, approval, implementation passes and PR; bug-specific reproduction/root cause, artifact type and test types. Includes a mermaid flow diagram. |
 | `skills/codebase-creation/SKILL.md` | scaffolding rules for new codebases created from approved tasks |
 | `agents/superbuilder.json` | main agent definition: fresh clone per task/PR, shared task intake, codebase/knowledge-base questions, bug/development classification, loads `dev-bugfix-workflow` for both task types, uses spec-writer only for artifacts, PR-only delivery and memory rules |
-| `agents/sr-engineer.json` | senior-engineer reviewer agent definition for the review gate |
+| `agents/sr-engineer.json` | senior-engineer reviewer agent definition for the review gate; if it is not installed, the workflow runs the same review in-session and records it |
 | `scripts/graphify_runner.py` | thin runner: locates and invokes the graphify CLI (`graphify update <root> --force`) and returns the graph.json path |
 | `.deps/` (gitignored) | clones of every external source named in `scripts/fetch-deps.sh`: graphify, the ponytail suite, the thermo-nuclear skills, the Matt Pocock skills used here, asd-ste100, and the AWS Agent Toolkit context |
 | `scripts/install.sh` | one-command installer: runs `fetch-deps.sh`, installs the agent definition into `~/.kiro/agents/` (or `KIRO_AGENTS_DIR`), and backs up a different existing agent file |
@@ -91,7 +95,10 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 5. `spec-writer` instantiates feature templates into
    `.kiro/specs/<name>/{requirements,design,tasks}.md`, or the bugfix template
    into `.kiro/specs/<bug-name>/bugfix.md`. It writes artifacts only.
-6. Review comments are appended to the spec's `## Review log` before approval.
+6. The workflow immediately runs all automated review gates and applies
+   accepted findings. Only after every gate passes does it present the spec and
+   review log to the human. Human comments trigger another automated review
+   pass before implementation.
 7. Approved tasks drive implementation; test commands live in each task.
 8. The finished change lands on a feature branch with one squashed commit and a
    pull request. Durable lessons go to `learn_add`; project decisions also go to
@@ -105,7 +112,10 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 - Missing knowledge base: record that none was supplied; do not invent one.
 - Unclear task type: ask whether it is a bug fix or a development task.
 - Unanswered follow-up: the recorded default is used and named in the spec.
-- Review disagreement: the human's ruling wins; the design records it as an ADR.
+- Review disagreement: the human's ruling wins after the automated gates; the
+  design records it as an ADR.
+- Unavailable reviewer skill or agent: run the same review in-session and record
+  it; never skip the gate.
 - Direct push to a protected branch: stop and move the work to a feature branch
   and pull request.
 
@@ -117,9 +127,10 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 - Agent contract: `tests/test_agent_definition.sh` checks fresh-clone rules,
   task intake, codebase and knowledge-base questions, installed-skill loading,
   repo-authored skill installation, the single workflow bifurcation,
-  artifact-only spec-writer, PR rules, squash-on-revision and `learn_add`
-  access. It also runs `install.sh` against an isolated agent/skills directory
-  and verifies the agent and skills land there.
+  artifact-only spec-writer, automatic review before human approval, PR rules,
+  squash-on-revision and `learn_add` access. It also runs `install.sh` against
+  an isolated agent/skills directory and verifies the agent and skills land
+  there.
 - Functional use case: spec-write pipeline exercised on this very repo — its own
   spec and organization are the acceptance artifact.
 
@@ -138,9 +149,10 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 | T10 | Feature branch, PR, and one squashed commit per PR | direct pushes to mainline; leave every review revision as a separate commit | protects mainline and leaves one reviewable change; force-with-lease only updates our feature branch (ADR-0007) |
 | T11 | Save durable lessons with `learn_add`, plus project decisions in specs/ADRs | rely on chat history; store everything in memory | memory carries user corrections across sessions while the repo keeps project decisions reviewable; one-off details and secrets stay out (ADR-0008) |
 | T12 | Fresh clone for every new task and PR, even with a local codebase | reuse the existing local checkout; clone only when no local copy exists | a fresh clone removes stale branches, uncommitted state and hidden local changes; it also prevents the merge conflicts that a reused checkout can carry (ADR-0009) |
-| T13 | Install repo-authored pipeline skills into the crew store and load them by key with `skill_search` | rely only on repo-relative `skills/<skill-key>/SKILL.md` paths | the agent works from user projects, not only the superbuilder repo; `fetch-deps.sh` owns the sync, with a repo-path fallback only inside the superbuilder repo |
+| T13 | Install repo-authored pipeline skills into the crew store, map them with `skill://` resources, and load them by key with `skill_search` | rely only on repo-relative `skills/<skill-key>/SKILL.md` paths or no skill mapping | Kiro Crew gives a custom agent no skills by default; the mappings make the workflow skills visible, and `fetch-deps.sh` owns the sync |
 | T14 | One workflow with one bifurcation | separate development and bug workflows; spec-writer runs the development pipeline | development and bug work share research, graph, review, approval, implementation passes and delivery; only reproduction/root cause, spec type and test types differ (ADR-0010) |
 | T15 | One `scripts/install.sh` wraps `fetch-deps.sh` and installs the agent definition | separate manual dependency steps and agent copy; a bespoke installer per harness | one command sets up dependencies, skills and the agent; `KIRO_AGENTS_DIR` supports project-local installs and a backup protects an existing agent file (ADR-0011) |
+| T16 | Run all automated review gates before human review | ask for human approval first; treat human review as the review gate | matches Quip-style collaboration: reviewers comment first, the agent applies findings, then the human reviews a clean spec; human comments trigger another automated pass (ADR-0012) |
 
 Simpler-design check (thermo-nuclear style, applied at design time): shared
 intake and one spec-writer remove duplicated rules instead of adding a new
@@ -232,4 +244,20 @@ needed.
   research, graph, review, approval, implementation, post-implementation passes
   and PR. The bifurcation contains only bug reproduction/root cause, spec type
   and test types. Updated AGENTS.md, the agent definition, both skills, specs,
+  guides and contract tests. Verdict: APPROVE.
+- Kiro Crew skill-scope fix, 2026-12-21: a custom agent with no `skill://`
+  mappings sees no skills on Kiro Crew, which explained the missing bugfix
+  workflow. Added mappings for dev-bugfix-workflow, spec-writer,
+  codebase-creation, research, grill-with-docs, grill-me, grilling,
+  domain-modeling, ponytail, asd-ste100 and thermo-nuclear-code-quality-review.
+  Verified all 11 mappings resolve and `agent_skill_globs` returns 11 entries.
+  Installed the agent into the workspace `.kiro/agents/` for a live test;
+  headless chat was blocked by the nested sandbox, so the scope check used
+  Kiro Crew's own resolver. Verdict: APPROVE.
+- Automatic-review ordering (ADR-0012), 2026-12-21: the Quip-style project
+  thread showed the agent asking for approval before running the remaining
+  reviewers. The workflow now runs all automated gates immediately after
+  spec-writer returns, applies findings, and only then presents the spec to the
+  human. Human document comments trigger another automated pass before
+  implementation. Updated AGENTS.md, the agent definition, both skills, specs,
   guides and contract tests. Verdict: APPROVE.

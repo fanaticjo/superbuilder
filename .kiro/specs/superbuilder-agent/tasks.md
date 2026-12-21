@@ -38,3 +38,5 @@
   - [x] T9.8 Fix missing bugfix workflow: install repo-authored skills with `fetch-deps.sh --repo-skills-only`, load skills by key with `skill_search`, and verify `dev-bugfix-workflow` loads outside the repo
   - [x] T9.9 Split spec-writer from the workflow: spec-writer writes artifacts only, and `dev-bugfix-workflow` runs both development and bug fixes through one bifurcation
   - [x] T9.10 Add `scripts/install.sh` to install dependencies, repo-authored skills and the agent definition, with `KIRO_AGENTS_DIR` override and backup; document the one-command install and test it
+  - [x] T9.11 Map the workflow skills with `skill://` resources so a Kiro Crew custom agent can see them; verify the mappings and run a live Kiro Crew chat test
+  - [x] T9.12 Run all automated review gates before human review, apply findings, and re-run affected gates after human document comments; record ADR-0012 and extend the contract checks

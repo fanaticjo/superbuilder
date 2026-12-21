@@ -34,8 +34,11 @@
   external sources and repo-authored skills: clone external sources once into
   gitignored `.deps/`, refresh with `git pull --ff-only`, sync repo-authored and
   external skills into the crew skills store.
-- **review gate**: a lens the spec passes before approval: `grill-with-docs`,
-  `sr-engineer`, `ponytail`, `asd-ste100`.
+- **review gate**: one of `grill-with-docs`, `sr-engineer`, `ponytail` or
+  `asd-ste100`. Every gate runs automatically as soon as the spec is written.
+  Findings are applied before the human sees the spec.
+- **human review**: the approval step after all automated gates pass. Human
+  comments trigger another automated review pass before implementation.
 - **codebase-creation**: scaffolding a new codebase from approved tasks using
   `skills/codebase-creation/SKILL.md`.
 - **sr-engineer**: the senior-engineer reviewer defined in

@@ -52,7 +52,8 @@ Do not research, run graphify, reproduce the bug, or invent the missing facts.
    every design choice has a real tradeoff, every task has a test, and the
    bugfix spec cites its evidence. Do not run review gates or approve the spec.
 5. **Return control.** Give the artifacts back to the calling workflow. That
-   workflow owns review gates, approval, implementation and tests.
+   workflow immediately runs the automated review gates. Do not ask for human
+   review or approval from this skill.
 
 ## Delivery and memory rules
 
@@ -70,6 +71,8 @@ Do not research, run graphify, reproduce the bug, or invent the missing facts.
 
 - Write spec artifacts only. Do not classify, research, run graphify, review,
   approve, implement or test.
+- Never ask for human review or approval. The calling workflow runs the
+  automated review gates immediately after this skill returns.
 - One spec per feature under `.kiro/specs/`, never one spec for a whole codebase.
 - Never invent requirements; unresolved items sit in Open Questions with a default.
 - AWS work consults `docs/aws-context.md` (Agent Toolkit for AWS MCP context and

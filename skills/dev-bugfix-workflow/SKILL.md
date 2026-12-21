@@ -113,16 +113,26 @@ flowchart TD
 
    Return to this workflow after the artifacts are written. Do not implement
    before the spec exists.
-6. **Review gates.** Apply, in order:
+6. **Automated review gates — run before human review.** Immediately after
+   spec-writer returns, run all four gates in order. Do not stop, ask for
+   approval, or offer approval options first.
    - `grill-with-docs`: grilling questions and domain-modeling checks
    - `sr-engineer`: architecture and correctness review
    - `ponytail`: smallest complete change; name what was skipped
    - `asd-ste100`: one reading per sentence
 
-   Fold accepted comments into the artifacts and append passes to the spec's
-   `## Review log`.
-7. **Approval.** Only after the review gates pass. Record unresolved human
-   decisions in the design and an ADR.
+   Apply accepted findings immediately and re-run the affected gates until they
+   pass. Append every verdict and change to the spec's `## Review log`. If a
+   reviewer skill or agent is unavailable, perform the same review in-session
+   and record it as `run in-session`. Never skip a gate.
+7. **Human review and approval.** Start this stage only after every automated
+   gate passes.
+   - Present the spec and its review log to the human.
+   - Treat human document comments as review input. Apply them, re-run the
+     affected automated gates, update the review log, and present the spec
+     again.
+   - Record human decisions in the design and an ADR.
+   - Implement only after explicit human approval.
 8. **Implement.**
    - **Development:** for a new codebase, scaffold with the
      `codebase-creation` skill. Implement the approved tasks.
@@ -145,6 +155,20 @@ flowchart TD
 11. **Document and deliver.** Update the spec with the PR link, commit hash,
     proving tests and follow-up work. Open a pull request from a feature branch
     with one squashed commit. Never push directly to a protected mainline.
+
+## Human collaboration loop
+
+Automated reviews run before human review. Human comments then start another
+review round, not implementation:
+
+1. Run all automated gates and apply their findings.
+2. Present the spec and review log to the human.
+3. Apply human document comments to the spec.
+4. Re-run the affected automated gates and update the review log.
+5. Present the spec again. Implement only after explicit human approval.
+
+Never offer "approve and build" while an automated gate is unrun or failing.
+Never treat human review as a replacement for the automated gates.
 
 ## Spec-writer boundary
 
@@ -190,6 +214,8 @@ tasks.
 - Development tasks carry unit tests and integration tests for functional use
   cases.
 - Review gates before merge.
+- Automated review gates run before human review, never after an approval request.
+- Human comments trigger another automated review pass before implementation.
 - Unchanged behavior verified with the full test suite.
 
 ## AWS work
