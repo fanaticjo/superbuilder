@@ -85,6 +85,7 @@ PROMPT_TERMS=(
     "spec-writer"
     "skill_search"
     "one bifurcation"
+    "automated review"
     "Never push directly"
     "one commit per PR"
     "learn_add"
@@ -128,6 +129,18 @@ if ! jq -e '.allowedTools | index("@kirocrew-core/learn_add") != null' "$AGENT_F
     exit 1
 fi
 echo "  ✓ learn_add is allowed"
+
+# 7b. Check the agent maps the skills its workflow uses
+echo
+echo "Checking skill mappings..."
+MAPPED_SKILLS=("dev-bugfix-workflow" "spec-writer" "codebase-creation" "research" "grill-with-docs" "grill-me" "grilling" "domain-modeling" "ponytail" "asd-ste100" "thermo-nuclear-code-quality-review")
+for skill in "${MAPPED_SKILLS[@]}"; do
+    if ! jq -e --arg uri "skill://~/.kiro/crew/skills/$skill/SKILL.md" '.resources | index($uri) != null' "$AGENT_FILE" >/dev/null; then
+        echo "  ✗ Missing skill mapping: $skill"
+        exit 1
+    fi
+    echo "  ✓ Mapped skill: $skill"
+done
 
 # 8. Check graph context precedes the bugfix spec
 echo
@@ -182,15 +195,23 @@ if ! grep -q "Graph context" "$SKILLS_DIR/spec-writer/SKILL.md"; then
     echo "  ✗ spec-writer does not require graph context"
     exit 1
 fi
-if ! grep -q "This skill handles both development tasks and bug fixes through one workflow" "$BUGFIX_SKILL"; then
-    echo "  ✗ dev-bugfix-workflow does not cover both task types"
+if ! grep -q "Automated review gates — run before human review" "$BUGFIX_SKILL"; then
+    echo "  ✗ dev-bugfix-workflow does not run automated reviews before human review"
     exit 1
 fi
-if ! grep -q "The only bifurcation" "$BUGFIX_SKILL"; then
-    echo "  ✗ dev-bugfix-workflow does not define the single bifurcation"
+if ! grep -q "Never offer \"approve and build\" while an automated gate is unrun or failing" "$BUGFIX_SKILL"; then
+    echo "  ✗ dev-bugfix-workflow does not block early approval"
     exit 1
 fi
-echo "  ✓ spec-writer is artifact-only; dev-bugfix-workflow runs both task types"
+if ! grep -q "Never ask for human review or approval" "$SKILLS_DIR/spec-writer/SKILL.md"; then
+    echo "  ✗ spec-writer does not return control before human review"
+    exit 1
+fi
+if ! grep -q "human approval request" "AGENTS.md"; then
+    echo "  ✗ AGENTS.md does not require automated reviews first"
+    exit 1
+fi
+echo "  ✓ Automated reviews run before human review"
 
 if ! grep -q "sync_repo_skills" "scripts/fetch-deps.sh"; then
     echo "  ✗ fetch-deps.sh does not sync repo-authored skills"
@@ -298,6 +319,14 @@ if ! grep -q "T15 | One .*scripts/install.sh" ".kiro/specs/superbuilder-agent/de
     echo "  ✗ Design missing install-script tradeoff"
     exit 1
 fi
+if ! grep -q "US-16 Automated reviews before human approval" ".kiro/specs/superbuilder-agent/requirements.md"; then
+    echo "  ✗ Requirements missing automated-review ordering"
+    exit 1
+fi
+if ! grep -q "T16 | Run all automated review gates before human review" ".kiro/specs/superbuilder-agent/design.md"; then
+    echo "  ✗ Design missing automated-review tradeoff"
+    exit 1
+fi
 if ! grep -q "US-10 Pull-request delivery" ".kiro/specs/superbuilder-agent/requirements.md"; then
     echo "  ✗ Requirements missing PR delivery story"
     exit 1
@@ -322,6 +351,7 @@ echo "  • Installed skills load by key with skill_search"
 echo "  • One workflow runs development and bug fixes"
 echo "  • spec-writer only writes artifacts"
 echo "  • Graph context precedes the bugfix spec"
+echo "  • Automated reviews run before human approval"
 echo "  • PR-only delivery uses one squashed commit per PR"
 echo "  • learn_add is available for durable lessons"
 echo

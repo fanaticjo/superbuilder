@@ -106,11 +106,12 @@ The agent will:
 6. Research the task and build graph context
 7. For a bug: find the root cause
 8. Call `spec-writer` only to write the spec artifacts
-9. Run review gates (grill-with-docs, sr-engineer, ponytail, asd-ste100)
-10. Get approval, then implement
-11. Run unit + integration tests, or 3 bug-fix test types
-12. Run post-implementation quality passes
-13. Open a pull request with one squashed commit
+9. Run all automated review gates and apply their findings
+10. Present the spec and review log for human approval
+11. Apply human comments, then re-run the affected automated gates
+12. Implement with unit + integration tests, or 3 bug-fix test types
+13. Run post-implementation quality passes
+14. Open a pull request with one squashed commit
 
 ### Delivery and memory
 

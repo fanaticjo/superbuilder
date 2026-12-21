@@ -71,13 +71,21 @@ whole onboarding.
 - WHEN a simpler design could solve the same requirement THEN the tradeoff entry
   SHALL name it and say why it was accepted or rejected.
 
-### US-5 Review gates before approval
-- WHEN the required spec artifacts exist THEN the system SHALL run a review
-  pass using the `grill-with-docs` skill (grilling + domain-modeling lenses), an
-  `sr-engineer` reviewer (repo file `agents/sr-engineer.json`), the `ponytail`
-  lens (smallest complete change) and the `asd-ste100` lens (unambiguous text).
+### US-5 Automated review before human review
+- WHEN the required spec artifacts exist THEN the system SHALL immediately run
+  all automated review gates without waiting for human review: `grill-with-docs`,
+  an `sr-engineer` reviewer, `ponytail` and `asd-ste100`.
 - WHEN a review produces comments THEN the system SHALL apply them to the spec
-  artifacts before approval, and record what changed.
+  artifacts before human review, record what changed, and re-run the affected
+  gates.
+- WHEN a reviewer skill or agent is unavailable THEN the system SHALL perform
+  the same review in-session and record it as `run in-session` rather than
+  skipping the gate.
+- WHEN all automated gates pass THEN the system SHALL present the spec and its
+  review log to the human for review and approval.
+- WHEN the human adds document comments THEN the system SHALL apply them,
+  re-run the affected automated gates, update the review log, and present the
+  spec again before implementation.
 - WHEN the review checks tradeoffs THEN it SHALL verify each tradeoff names real
   alternatives and that no simpler design was missed.
 
@@ -149,6 +157,11 @@ whole onboarding.
 - WHEN the agent runs outside the superbuilder repository THEN it SHALL load
   skills by key with `skill_search` and SHALL NOT assume that
   `skills/<skill-key>/SKILL.md` exists in the user's project.
+- WHEN the agent is installed in Kiro Crew THEN its `resources` SHALL include
+  `skill://` mappings for the skills its workflow names, including
+  `dev-bugfix-workflow`, `spec-writer`, `codebase-creation`, `research`,
+  `grill-with-docs`, `ponytail`, `asd-ste100` and
+  `thermo-nuclear-code-quality-review`, so a custom agent can see them.
 - WHEN a required skill is missing THEN the agent SHALL run
   `sh scripts/fetch-deps.sh --repo-skills-only` from the superbuilder repo, or
   tell the user to run it, then retry `skill_search`.
@@ -173,6 +186,17 @@ whole onboarding.
   a clear message and SHALL support `KIRO_AGENTS_DIR` as an override.
 - WHEN `KIROCREW_SKILLS` is set THEN the installer SHALL pass it to
   `fetch-deps.sh` for the skills destination.
+
+### US-16 Automated reviews before human approval
+- WHEN a spec artifact is written THEN the system SHALL immediately run every
+  automated review gate and apply accepted findings before presenting the spec
+  to the human.
+- The system SHALL NOT offer approve-and-build options while an automated gate
+  is unrun or failing.
+- WHEN the human comments on the spec THEN the system SHALL apply the comments,
+  re-run the affected automated gates, update the review log, and present the
+  spec again before implementation.
+- Human review SHALL follow automated review; it SHALL NOT replace it.
 
 ## 2. Out of scope (non-goals)
 - No hosted service, UI or packaging pipeline in the MVP.

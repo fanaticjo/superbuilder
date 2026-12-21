@@ -83,8 +83,9 @@ Create a minimal spec for a "hello world" feature using the templates.
 2. Loads `dev-bugfix-workflow` and follows its development path
 3. Researches and builds graph context
 4. Loads `spec-writer` only to write requirements, design and tasks
-5. Runs review gates and asks for approval
-6. Implements with unit and integration tests
+5. Runs all automated review gates and applies their findings
+6. Presents the spec and review log for human approval
+7. Implements only after human approval, with unit and integration tests
 
 ## Test 8: Invoke Review Gate
 
@@ -184,6 +185,21 @@ reproduction, root cause, bugfix.md and 3 test types. Both share review gates,
 approval, post-implementation passes and PR delivery. `spec-writer` only writes
 the spec artifacts.
 
+## Test 15: Automated Reviews Before Human Review
+
+Give the agent a development task with a new spec.
+
+**Expected:** After spec-writer writes the artifacts, the agent immediately runs
+all automated review gates and applies their findings. It does not ask for
+approval first. It presents the spec and review log only after every gate
+passes.
+
+Then comment on the spec as a human reviewer.
+
+**Expected:** The agent applies the comments, re-runs the affected automated
+gates, updates the review log, and presents the spec again. It does not start
+implementation until the human approves.
+
 ## Automated Verification
 
 The validation script confirms:
@@ -208,6 +224,7 @@ bash tests/test_agent_definition.sh
 13. Installed skills load by key with `skill_search`
 14. One workflow runs both task types with one bifurcation
 15. One install script installs dependencies, skills and the agent
+16. Automated reviews run before human approval
 
 ## What Makes It Work
 
@@ -220,6 +237,7 @@ bash tests/test_agent_definition.sh
 7. **Bugfix workflow** builds graph context before `bugfix.md`
 8. **Fresh-clone, PR and memory rules** are present in AGENTS.md and both skills
 9. **Installer** copies repo-authored skills into the crew store
+10. **Automated reviews** run before human approval
 
 ## If Skills Don't Load
 

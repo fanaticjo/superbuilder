@@ -66,8 +66,15 @@ conflict.
   this repository.
 
 ### Review and implementation
+- Run every automated review gate immediately after spec-writer returns, before
+  any human approval request. Never offer approve/build options early.
+- Apply accepted findings and re-run the affected gates. If a reviewer skill or
+  agent is unavailable, perform the same review in-session and record it.
 - Review gates before approval: `grill-with-docs`, `sr-engineer`
   (`agents/sr-engineer.json`), `ponytail`, `asd-ste100`.
+- After the automated gates pass, present the spec and review log to the human.
+  Apply human document comments, re-run the affected gates, and only then ask
+  for approval.
 - Implementation tasks carry a unit test and, when they cross components, an
   integration test covering the functional use case.
 - After implementation, run the `ponytail` and `thermo-nuclear-code-quality-review`
