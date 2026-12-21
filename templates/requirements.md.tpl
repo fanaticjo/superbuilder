@@ -4,6 +4,7 @@
 - Task: {{user task}}
 - Task type: {{development task or bug fix}}
 - Existing codebase: {{path, or none}}
+- Repository name: {{name, or existing codebase}}
 - Fresh clone: {{fresh clone path used for this task/PR}}
 - Knowledge base/reference documents: {{paths, or none}}
 

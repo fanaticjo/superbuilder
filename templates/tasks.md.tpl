@@ -1,5 +1,7 @@
 # Tasks — {{SPEC_NAME}}
 
+- Repository name: {{name, or existing codebase}}
+
 - [ ] T1. {{area}}
   - [ ] T1.1 {{task with its test command}} (unit: {{command}})
   - [ ] T1.2 {{task}} (integration: {{command}})

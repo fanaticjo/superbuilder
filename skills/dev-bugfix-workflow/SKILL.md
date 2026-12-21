@@ -134,8 +134,11 @@ flowchart TD
    - Record human decisions in the design and an ADR.
    - Implement only after explicit human approval.
 8. **Implement.**
-   - **Development:** for a new codebase, scaffold with the
-     `codebase-creation` skill. Implement the approved tasks.
+   - **Development:** for a new codebase, confirm the repository name before
+     scaffolding. If the product name is final, propose `<product-name>` and ask
+     the user to confirm it. If the product name is not final, ask what the
+     repository should be called. Record the chosen name in `tasks.md` and the
+     design, then use `codebase-creation`. Implement the approved tasks.
    - **Bug:** change only what causes the defect. No unrelated refactors. Keep
      the fix localized to the smallest blast radius.
 9. **Tests.**

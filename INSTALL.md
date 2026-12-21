@@ -109,9 +109,10 @@ The agent will:
 9. Run all automated review gates and apply their findings
 10. Present the spec and review log for human approval
 11. Apply human comments, then re-run the affected automated gates
-12. Implement with unit + integration tests, or 3 bug-fix test types
-13. Run post-implementation quality passes
-14. Open a pull request with one squashed commit
+12. For a new codebase, ask for the repository name; propose the product name if final
+13. Implement with unit + integration tests, or 3 bug-fix test types
+14. Run post-implementation quality passes
+15. Open a pull request with one squashed commit
 
 ### Delivery and memory
 

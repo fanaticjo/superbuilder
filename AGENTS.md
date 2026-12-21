@@ -77,6 +77,10 @@ conflict.
   for approval.
 - Implementation tasks carry a unit test and, when they cross components, an
   integration test covering the functional use case.
+- When no codebase exists, ask for the repository name after spec approval and
+  before scaffolding. If the product name is final, propose it as the
+  repository name and ask for confirmation. Otherwise ask for a name. Record
+  the choice in `tasks.md` and the design; never invent one.
 - After implementation, run the `ponytail` and `thermo-nuclear-code-quality-review`
   passes and record their findings.
 - Use plain, unambiguous wording (asd-ste100): one reading per sentence.

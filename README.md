@@ -14,7 +14,7 @@ Everything superbuilder needs lives in this repository.
 | `templates/` | artifact shapes every new spec copies: requirements, design, tasks, bugfix |
 | `skills/spec-writer/` | artifact-only writer: requirements/design/tasks for development, `bugfix.md` for bugs; no research, graph, review or implementation |
 | `skills/dev-bugfix-workflow/` | complete workflow for development and bug fixes: shared research, graph, review, approval, implementation, tests and PR; bug-specific reproduction, root cause and test types |
-| `skills/codebase-creation/` | scaffolding skill for new codebases created from approved tasks |
+| `skills/codebase-creation/` | scaffolding skill for new codebases; asks for the repository name first and proposes the product name when final |
 | `skills/example-skill/`, `skills/kiro-spec-best-practices/` | starter skill shape; distilled Kiro spec best practices |
 | `agents/superbuilder.json` | main agent definition: fresh clone per task/PR, task intake, bug/development routing, spec-writer rule, PR delivery and durable memory |
 | `agents/sr-engineer.json` | senior-engineer reviewer agent definition used by the review gate |
@@ -68,6 +68,8 @@ bash tests/test_agent_definition.sh      # agent and workflow contract checks
 - Run every automated review gate immediately after the spec is written. Apply
   findings before asking for human approval. Human comments trigger another
   automated pass.
+- For a new codebase, ask for the repository name after spec approval and before
+  scaffolding. If the product name is final, propose it and ask for confirmation.
 
 ## External sources
 
