@@ -1,6 +1,6 @@
 ---
 name: spec-writer
-description: Run the superbuilder spec pipeline end to end for new features — research first, ask only material questions, build the code graph with graphify, write requirements/design/tasks from templates/ with a Tradeoffs section in every design, pass the grill-with-docs, sr-engineer, ponytail and asd-ste100 review gates, then implement with unit and integration tests and finish with ponytail and thermo-nuclear code-quality passes. For bugs, use dev-bugfix-workflow skill instead.
+description: Run the superbuilder feature spec pipeline end to end — research first, ask only material questions, build the code graph with graphify, write requirements/design/tasks from templates/ with a Tradeoffs section in every design, pass the grill-with-docs, sr-engineer, ponytail and asd-ste100 review gates, then implement with unit and integration tests and finish with ponytail and thermo-nuclear code-quality passes. The superbuilder agent loads this skill when the work is a new feature. For bugs, the agent loads dev-bugfix-workflow instead.
 triggers: write a spec, spec this project, superbuilder spec, run the spec pipeline, requirements design tasks, new feature spec
 inject_on_trigger: false
 ---
@@ -9,8 +9,8 @@ inject_on_trigger: false
 
 Work from the repo root. Every artifact stays inside the repo.
 
-**For bugs:** Use the `dev-bugfix-workflow` skill instead (loads
-`skills/dev-bugfix-workflow/SKILL.md`). This skill is for new features only.
+This skill is for new features. The superbuilder agent determines bug vs feature
+before loading a skill, so if you are running this skill, the work is a feature.
 
 ## Stages, in order
 

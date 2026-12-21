@@ -25,29 +25,36 @@ whole onboarding.
 ### US-2 Bugfix workflow skill
 - Story: As a developer, I want a separate bugfix workflow skill, so that bug
   fixing follows its own process distinct from feature specs.
-- WHEN the user reports a bug THEN the system SHALL load the
-  `skills/dev-bugfix-workflow/SKILL.md` skill (not spec-writer).
-- WHEN the bugfix skill runs THEN it SHALL write `.kiro/specs/<bug-name>/bugfix.md`
-  from `templates/bugfix.md.tpl` with current behavior (defect), expected
-  behavior, unchanged behavior and constraints before any code changes.
-- WHEN a codebase exists THEN the bugfix skill SHALL run
-  `scripts/graphify_runner.py` over it and cite the graph when identifying root
-  cause.
+- WHEN the user describes work to the superbuilder agent THEN the agent SHALL
+  determine whether the work is a bug fix or a new feature by reading the user's
+  words for bug signals (fix, bug, broken, crashes, error, defect, not working)
+  or feature signals (add, build, create, implement, new, spec this project).
+- WHEN the signals are unclear THEN the agent SHALL ask the user: "Is this a
+  bug fix or a new feature?"
+- WHEN the work is a bug fix THEN the agent SHALL load and follow
+  `skills/dev-bugfix-workflow/SKILL.md`.
+- WHEN the agent runs the bugfix workflow THEN it SHALL write
+  `.kiro/specs/<bug-name>/bugfix.md` from `templates/bugfix.md.tpl` with current
+  behavior (defect), expected behavior, unchanged behavior and constraints before
+  any code changes.
+- WHEN a codebase exists THEN the agent SHALL run `scripts/graphify_runner.py`
+  over it and cite the graph when identifying root cause.
 - WHEN the fix is implemented THEN it SHALL carry three test types: (1) a
   reproduction test proving the defect exists, (2) a fix validation test proving
   the expected behavior now works, (3) regression tests proving unchanged
   behavior survives.
-- WHEN the fix is ready THEN the system SHALL run the same review gates as a
+- WHEN the fix is ready THEN the agent SHALL run the same review gates as a
   feature spec (`grill-with-docs`, `sr-engineer`, `ponytail`, `asd-ste100`)
   before approval.
-- WHEN a quick one-line fix suffices THEN the system MAY fix it in chat without
+- WHEN a quick one-line fix suffices THEN the agent MAY fix it in chat without
   a spec, and say so.
 
 ### US-3 Templates folder
-- WHEN a new feature spec starts THEN the system SHALL copy
+- WHEN the agent determines the work is a new feature THEN it SHALL copy
   `templates/requirements.md.tpl`, `templates/design.md.tpl` and
   `templates/tasks.md.tpl` as the starting artifacts.
-- WHEN a bug fix starts THEN the system SHALL copy `templates/bugfix.md.tpl`.
+- WHEN the agent determines the work is a bug fix THEN it SHALL copy
+  `templates/bugfix.md.tpl`.
 - WHEN a template is updated THEN subsequent specs SHALL use the updated shape;
   in-flight specs keep the copied templates unless manually refreshed.
 
