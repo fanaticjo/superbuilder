@@ -163,6 +163,17 @@ whole onboarding.
 - `spec-writer` SHALL remain artifact-only; `dev-bugfix-workflow` SHALL own the
   process.
 
+### US-15 One-command install
+- WHEN a user runs `sh scripts/install.sh` THEN it SHALL install external
+  dependencies, repo-authored skills, the graphify CLI and the superbuilder
+  agent definition.
+- WHEN the agent destination already contains a different `superbuilder.json`
+  THEN the installer SHALL back it up before replacing it.
+- WHEN the agent destination is not writable THEN the installer SHALL fail with
+  a clear message and SHALL support `KIRO_AGENTS_DIR` as an override.
+- WHEN `KIROCREW_SKILLS` is set THEN the installer SHALL pass it to
+  `fetch-deps.sh` for the skills destination.
+
 ## 2. Out of scope (non-goals)
 - No hosted service, UI or packaging pipeline in the MVP.
 - No automatic AWS deployment; AWS remains documented context plus a later

@@ -3,7 +3,7 @@
 ## 0. Shared use
 This repository is the shared context for autonomous feature development and
 bug fixing by the owner and any collaborator. Clone it, run
-`sh scripts/fetch-deps.sh`, and every rule below applies unchanged.
+`sh scripts/install.sh`, and every rule below applies unchanged.
 
 ## 1. Project context
 - Project: superbuilder, a repo-local autonomous development agent.
@@ -60,8 +60,10 @@ conflict.
   spec-writing stage; it does not replace the bug investigation.
 - Copy templates from `templates/` for every new spec.
 - Every design artifact carries a `## Tradeoffs` table with real alternatives.
-- Refresh external sources with `sh scripts/fetch-deps.sh`; never hand-copy a
-  third-party skill or engine into this repository.
+- Refresh external sources and repo-authored skills with
+  `sh scripts/fetch-deps.sh`. Install or refresh the agent with
+  `sh scripts/install.sh`. Never hand-copy a third-party skill or engine into
+  this repository.
 
 ### Review and implementation
 - Review gates before approval: `grill-with-docs`, `sr-engineer`
