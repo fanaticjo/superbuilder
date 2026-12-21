@@ -1,4 +1,4 @@
-# Requirements — superbuilder spec-writing agent
+# Requirements — superbuilder autonomous development agent
 
 ## 0. Product intent
 superbuilder is a shared-context agent: the repository carries the templates,
@@ -9,52 +9,58 @@ whole onboarding.
 
 ## 1. User stories and acceptance criteria (EARS)
 
-### US-1 Research before spec
-- Story: As a developer, I want superbuilder to research a target project before
-  writing any spec artifact, so that the spec reflects facts, not guesses.
-- WHEN the user asks superbuilder to spec a project THEN the system SHALL run a
-  research pass first (the `kirocrew-research` agent when available, otherwise
-  web/local-source research) and record the sources it used.
-- WHEN the research pass ends THEN the system SHALL ask the user only the
-  follow-up questions that materially change the spec (existing codebase,
-  knowledge base, stack, scope), each with a recommended default.
-- WHEN the user supplies an existing codebase path THEN the system SHALL run
-  `scripts/graphify_runner.py` over it and use the emitted code graph as spec
-  input.
+### US-1 Task intake and research
+- Story: As a developer, I want superbuilder to understand my task and its
+  context before choosing a workflow, so that a bug and a development task do
+  not start from the same assumptions.
+- WHEN the user supplies a task THEN the agent SHALL ask whether an existing
+  codebase and a knowledge base or reference documents exist, and record their
+  paths or record that neither exists.
+- WHEN the context answers are recorded THEN the agent SHALL classify the work
+  as a bug fix or a development task by reading the task and its context.
+- WHEN the task type is unclear THEN the agent SHALL ask: "Is this a bug fix or
+  a development task?"
+- WHEN the task type is known THEN the workflow SHALL run a research pass (the
+  `kirocrew-research` agent when available, otherwise local/web research) and
+  record the sources it used.
+- WHEN the research pass ends THEN the agent SHALL ask only the follow-up
+  questions that materially change the spec, each with a recommended default.
 
-### US-2 Bugfix workflow skill
-- Story: As a developer, I want a separate bugfix workflow skill, so that bug
-  fixing follows its own process distinct from feature specs.
-- WHEN the user describes work to the superbuilder agent THEN the agent SHALL
-  determine whether the work is a bug fix or a new feature by reading the user's
-  words for bug signals (fix, bug, broken, crashes, error, defect, not working)
-  or feature signals (add, build, create, implement, new, spec this project).
-- WHEN the signals are unclear THEN the agent SHALL ask the user: "Is this a
-  bug fix or a new feature?"
-- WHEN the work is a bug fix THEN the agent SHALL load and follow
-  `skills/dev-bugfix-workflow/SKILL.md`.
-- WHEN the agent runs the bugfix workflow THEN it SHALL write
-  `.kiro/specs/<bug-name>/bugfix.md` from `templates/bugfix.md.tpl` with current
-  behavior (defect), expected behavior, unchanged behavior and constraints before
-  any code changes.
-- WHEN a codebase exists THEN the agent SHALL run `scripts/graphify_runner.py`
-  over it and cite the graph when identifying root cause.
+### US-2 Development and bugfix workflow skill
+- Story: As a developer, I want one complete workflow for development tasks and
+  bug fixes, so that both use the same research, graph, review, implementation
+  and delivery process.
+- WHEN the task is a development task or a bug fix THEN the agent SHALL load
+  the installed `dev-bugfix-workflow` skill with `skill_search` and follow it.
+- WHEN the workflow starts THEN it SHALL ask for codebase and knowledge-base
+  context, research the task, and build graph context before any spec when a
+  codebase exists.
+- WHEN the task is a bug fix THEN the workflow SHALL reproduce the defect
+  before graph context, with at most 3 requests for more reproduction context,
+  and SHALL find the root cause before `bugfix.md`.
+- WHEN the task is a bug fix THEN the workflow SHALL invoke `spec-writer` to
+  write `.kiro/specs/<bug-name>/bugfix.md` with current behavior, expected
+  behavior, unchanged behavior, constraints, context sources and root cause.
+- WHEN the task is a development task THEN the workflow SHALL invoke
+  `spec-writer` to write `requirements.md`, `design.md` and `tasks.md`.
+- WHEN the spec exists THEN both task types SHALL use the same review gates,
+  approval, implementation, post-implementation passes and PR delivery.
 - WHEN the fix is implemented THEN it SHALL carry three test types: (1) a
   reproduction test proving the defect exists, (2) a fix validation test proving
-  the expected behavior now works, (3) regression tests proving unchanged
-  behavior survives.
-- WHEN the fix is ready THEN the agent SHALL run the same review gates as a
-  feature spec (`grill-with-docs`, `sr-engineer`, `ponytail`, `asd-ste100`)
-  before approval.
-- WHEN a quick one-line fix suffices THEN the agent MAY fix it in chat without
-  a spec, and say so.
+  the expected behavior works, (3) regression tests proving unchanged behavior
+  survives.
+- WHEN a development task is implemented THEN it SHALL carry unit tests and,
+  where it crosses components or runs as a process, an integration test
+  covering the functional use case.
+- WHEN a quick one-line bug fix suffices THEN the agent MAY fix it in chat
+  without a spec, and say so.
 
 ### US-3 Templates folder
-- WHEN the agent determines the work is a new feature THEN it SHALL copy
+- WHEN the agent writes a development spec THEN it SHALL copy
   `templates/requirements.md.tpl`, `templates/design.md.tpl` and
   `templates/tasks.md.tpl` as the starting artifacts.
-- WHEN the agent determines the work is a bug fix THEN it SHALL copy
-  `templates/bugfix.md.tpl`.
+- WHEN the agent writes a bugfix spec THEN it SHALL copy
+  `templates/bugfix.md.tpl` after the graph and root-cause stages.
 - WHEN a template is updated THEN subsequent specs SHALL use the updated shape;
   in-flight specs keep the copied templates unless manually refreshed.
 
@@ -66,7 +72,7 @@ whole onboarding.
   SHALL name it and say why it was accepted or rejected.
 
 ### US-5 Review gates before approval
-- WHEN requirements, design and tasks exist THEN the system SHALL run a review
+- WHEN the required spec artifacts exist THEN the system SHALL run a review
   pass using the `grill-with-docs` skill (grilling + domain-modeling lenses), an
   `sr-engineer` reviewer (repo file `agents/sr-engineer.json`), the `ponytail`
   lens (smallest complete change) and the `asd-ste100` lens (unambiguous text).
@@ -97,12 +103,73 @@ whole onboarding.
   superbuilder repository, organized under `.kiro/specs/`, `templates/`,
   `skills/`, `agents/`, `scripts/`, `docs/` and `tests/`.
 
+### US-9 Spec-writer writes every spec artifact
+- WHEN the agent writes or changes `requirements.md`, `design.md`, `tasks.md` or
+  `bugfix.md` THEN it SHALL load the installed `spec-writer` skill with
+  `skill_search` and follow it.
+- `spec-writer` SHALL only write spec artifacts. It SHALL NOT classify tasks,
+  research, run graphify, review, approve, implement or test.
+- WHEN the workflow reaches the spec-writing step THEN it SHALL supply
+  spec-writer the research, codebase, knowledge-base and graph context, plus
+  reproduction and root-cause evidence for a bug. Spec-writer SHALL return
+  control to the workflow after writing the artifacts.
+
+### US-10 Pull-request delivery
+- WHEN the agent changes a repository THEN it SHALL NOT push directly to `main`,
+  `master` or `mainline`; it SHALL commit on a feature branch and open a pull
+  request.
+- WHEN a pull request needs revision THEN the agent SHALL amend or squash the
+  changes so the pull request keeps one commit, and update the feature branch
+  with `git push --force-with-lease origin <feature-branch>`.
+- WHEN the pull request is ready THEN the agent SHALL leave it unmerged until
+  review and required checks pass.
+
+### US-11 Durable memory
+- WHEN the user corrects the agent or states a durable preference THEN the agent
+  SHALL save the lesson with `learn_add`, including what to do and what to avoid.
+- WHEN the agent learns an important reusable lesson THEN it SHALL save that
+  lesson with `learn_add`, unless it contains a secret or only one-off details.
+- WHEN a project-specific decision is made THEN the agent SHALL record it in the
+  spec or an ADR as well as memory.
+
+### US-12 Fresh clone for every task and PR
+- WHEN a new task or PR starts THEN the agent SHALL clone the target codebase
+  into a fresh workspace, even when the codebase already exists locally.
+- WHEN the fresh clone exists THEN the agent SHALL record the source path and
+  clone path, and do all task or PR work in that clone, including PR revisions.
+- WHEN no codebase exists yet THEN the agent SHALL record that fact and create
+  one during implementation.
+- WHEN a new task starts THEN the agent SHALL NOT reuse a previous task's
+  checkout.
+
+### US-13 Repo-authored skill installation
+- WHEN `scripts/fetch-deps.sh` runs THEN it SHALL install the repo-authored
+  `spec-writer`, `dev-bugfix-workflow` and `codebase-creation` skills into the
+  crew skills store.
+- WHEN the agent runs outside the superbuilder repository THEN it SHALL load
+  skills by key with `skill_search` and SHALL NOT assume that
+  `skills/<skill-key>/SKILL.md` exists in the user's project.
+- WHEN a required skill is missing THEN the agent SHALL run
+  `sh scripts/fetch-deps.sh --repo-skills-only` from the superbuilder repo, or
+  tell the user to run it, then retry `skill_search`.
+
+### US-14 One workflow with one bifurcation
+- WHEN a task is classified THEN the agent SHALL run `dev-bugfix-workflow` for
+  both development tasks and bug fixes.
+- The workflow SHALL share context, research, graph, review, approval,
+  implementation, post-implementation passes and PR delivery.
+- The bifurcation SHALL contain only bug reproduction and root-cause analysis,
+  the spec artifact type, and the test types.
+- `spec-writer` SHALL remain artifact-only; `dev-bugfix-workflow` SHALL own the
+  process.
+
 ## 2. Out of scope (non-goals)
 - No hosted service, UI or packaging pipeline in the MVP.
 - No automatic AWS deployment; AWS remains documented context plus a later
   wiring task.
 - No replacement of KiroCrew's runtime; superbuilder is repo-local content plus
   small deterministic scripts.
+- No direct pushes to protected mainline branches.
 
 ## 3. Open questions
 - None blocking; defaults recorded in `design.md` `## Tradeoffs`.

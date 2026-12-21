@@ -1,5 +1,5 @@
 #!/bin/bash
-# Test: superbuilder agent can access skills and resources
+# Test: superbuilder agent can access skills and follow the workflow contract
 
 set -e
 
@@ -10,6 +10,10 @@ AGENT_FILE="agents/superbuilder.json"
 SKILLS_DIR="skills"
 
 # 1. Check agent file exists
+if [ ! -f "$AGENT_FILE" ]; then
+    echo "✗ Agent file not found: $AGENT_FILE"
+    exit 1
+fi
 echo "✓ Agent file exists: $AGENT_FILE"
 
 # 2. Validate JSON
@@ -24,11 +28,9 @@ echo
 echo "Checking resources paths..."
 RESOURCES=$(jq -r '.resources[]' "$AGENT_FILE")
 for resource in $RESOURCES; do
-    # Strip file:// prefix
     path="${resource#file://}"
-    # Remove glob patterns for directory check
     base_path="${path%%/*}"
-    
+
     if [[ "$base_path" == ".kiro" ]] || [[ "$base_path" == "templates" ]] || \
        [[ "$base_path" == "skills" ]] || [[ "$base_path" == "docs" ]] || \
        [[ "$base_path" == "scripts" ]] || [[ "$base_path" == "tests" ]]; then
@@ -41,7 +43,7 @@ for resource in $RESOURCES; do
     fi
 done
 
-# 4. Check skills directory and skill files
+# 4. Check required skills and frontmatter
 echo
 echo "Checking skills..."
 if [ ! -d "$SKILLS_DIR" ]; then
@@ -49,21 +51,19 @@ if [ ! -d "$SKILLS_DIR" ]; then
     exit 1
 fi
 
-REQUIRED_SKILLS=("spec-writer" "codebase-creation")
+REQUIRED_SKILLS=("spec-writer" "dev-bugfix-workflow" "codebase-creation")
 for skill in "${REQUIRED_SKILLS[@]}"; do
     skill_path="$SKILLS_DIR/$skill/SKILL.md"
     if [ ! -f "$skill_path" ]; then
         echo "  ✗ Required skill not found: $skill_path"
         exit 1
     fi
-    echo "  ✓ $skill_path exists"
-    
-    # Check skill has frontmatter with name and description
+
     if ! grep -q "^name: $skill" "$skill_path"; then
         echo "  ✗ Skill $skill_path missing 'name' in frontmatter"
         exit 1
     fi
-    
+
     if ! grep -q "^description:" "$skill_path"; then
         echo "  ✗ Skill $skill_path missing 'description' in frontmatter"
         exit 1
@@ -71,22 +71,31 @@ for skill in "${REQUIRED_SKILLS[@]}"; do
     echo "  ✓ $skill has valid frontmatter"
 done
 
-# 5. Check prompt references the skills
+# 5. Check the agent prompt has intake, routing and safety rules
 echo
-echo "Checking prompt references skills..."
+echo "Checking prompt references..."
 PROMPT=$(jq -r '.prompt' "$AGENT_FILE")
 
-if ! echo "$PROMPT" | grep -q "spec-writer"; then
-    echo "✗ Prompt does not reference spec-writer skill"
-    exit 1
-fi
-echo "✓ Prompt references spec-writer skill"
-
-if ! echo "$PROMPT" | grep -q "codebase-creation"; then
-    echo "✗ Prompt does not reference codebase-creation skill"
-    exit 1
-fi
-echo "✓ Prompt references codebase-creation skill"
+PROMPT_TERMS=(
+    "fresh clone"
+    "existing codebase"
+    "knowledge base"
+    "development task"
+    "dev-bugfix-workflow"
+    "spec-writer"
+    "skill_search"
+    "one bifurcation"
+    "Never push directly"
+    "one commit per PR"
+    "learn_add"
+)
+for term in "${PROMPT_TERMS[@]}"; do
+    if ! echo "$PROMPT" | grep -qi "$term"; then
+        echo "✗ Prompt missing reference to: $term"
+        exit 1
+    fi
+    echo "  ✓ Prompt mentions: $term"
+done
 
 # 6. Check prompt has the pipeline steps
 echo
@@ -104,7 +113,7 @@ done
 echo
 echo "Checking tools list..."
 REQUIRED_TOOLS=("fs_read" "fs_write" "execute_bash" "skill_search")
-TOOLS=$(jq -r '.tools[] + " " + .allowedTools[]' "$AGENT_FILE")
+TOOLS=$(jq -r '(.tools + .allowedTools) | join(" ")' "$AGENT_FILE")
 
 for tool in "${REQUIRED_TOOLS[@]}"; do
     if ! echo "$TOOLS" | grep -q "$tool"; then
@@ -114,18 +123,162 @@ for tool in "${REQUIRED_TOOLS[@]}"; do
     echo "  ✓ Has tool: $tool"
 done
 
+if ! jq -e '.allowedTools | index("@kirocrew-core/learn_add") != null' "$AGENT_FILE" >/dev/null; then
+    echo "  ✗ learn_add is not allowed"
+    exit 1
+fi
+echo "  ✓ learn_add is allowed"
+
+# 8. Check graph context precedes the bugfix spec
+echo
+echo "Checking bugfix stage order..."
+BUGFIX_SKILL="$SKILLS_DIR/dev-bugfix-workflow/SKILL.md"
+GRAPH_LINE=$(grep -nF '3. **Build the code graph before the spec.**' "$BUGFIX_SKILL" | cut -d: -f1)
+SPEC_LINE=$(grep -nF '5. **Write the spec with spec-writer.**' "$BUGFIX_SKILL" | cut -d: -f1)
+
+if [ -z "$GRAPH_LINE" ] || [ -z "$SPEC_LINE" ]; then
+    echo "  ✗ Bugfix graph or spec-writer stage heading is missing"
+    exit 1
+fi
+if [ "$GRAPH_LINE" -ge "$SPEC_LINE" ]; then
+    echo "  ✗ Bugfix spec is not after the graph stage"
+    exit 1
+fi
+echo "  ✓ Graph stage (line $GRAPH_LINE) precedes bugfix spec stage (line $SPEC_LINE)"
+
+# 9. Check both skills and repo rules carry the new contract
+echo
+echo "Checking workflow rules..."
+RULE_FILES=("AGENTS.md" "$SKILLS_DIR/spec-writer/SKILL.md" "$SKILLS_DIR/dev-bugfix-workflow/SKILL.md")
+for file in "${RULE_FILES[@]}"; do
+    for term in "fresh clone" "Never push directly" "one commit per" "learn_add"; do
+        if ! grep -q "$term" "$file"; then
+            echo "  ✗ $file missing rule: $term"
+            exit 1
+        fi
+    done
+    echo "  ✓ $file has fresh-clone, PR and memory rules"
+done
+
+if ! grep -q "Bugfix spec" "$SKILLS_DIR/spec-writer/SKILL.md"; then
+    echo "  ✗ spec-writer has no bugfix spec mode"
+    exit 1
+fi
+if ! grep -q "Write spec artifacts only" "$SKILLS_DIR/spec-writer/SKILL.md"; then
+    echo "  ✗ spec-writer is not artifact-only"
+    exit 1
+fi
+if grep -q "Implementation (development mode)" "$SKILLS_DIR/spec-writer/SKILL.md"; then
+    echo "  ✗ spec-writer still owns implementation"
+    exit 1
+fi
+if ! grep -q "skill_search" "$BUGFIX_SKILL"; then
+    echo "  ✗ Bugfix workflow does not load spec-writer through skill_search"
+    exit 1
+fi
+echo "  ✓ Bugfix workflow loads spec-writer through skill_search"
+
+if ! grep -q "Graph context" "$SKILLS_DIR/spec-writer/SKILL.md"; then
+    echo "  ✗ spec-writer does not require graph context"
+    exit 1
+fi
+if ! grep -q "This skill handles both development tasks and bug fixes through one workflow" "$BUGFIX_SKILL"; then
+    echo "  ✗ dev-bugfix-workflow does not cover both task types"
+    exit 1
+fi
+if ! grep -q "The only bifurcation" "$BUGFIX_SKILL"; then
+    echo "  ✗ dev-bugfix-workflow does not define the single bifurcation"
+    exit 1
+fi
+echo "  ✓ spec-writer is artifact-only; dev-bugfix-workflow runs both task types"
+
+if ! grep -q "sync_repo_skills" "scripts/fetch-deps.sh"; then
+    echo "  ✗ fetch-deps.sh does not sync repo-authored skills"
+    exit 1
+fi
+if ! grep -q -- "--repo-skills-only" "scripts/fetch-deps.sh"; then
+    echo "  ✗ fetch-deps.sh has no repo-skills-only mode"
+    exit 1
+fi
+echo "  ✓ fetch-deps.sh installs repo-authored skills"
+
+# 10. Run the repo-skills installer and verify the pipeline skills
+echo
+echo "Checking repo skill installation..."
+TEST_SKILLS_DIR="$PWD/.test-skills-$$"
+mkdir -p "$TEST_SKILLS_DIR"
+trap 'rm -rf "$TEST_SKILLS_DIR"' EXIT
+KIROCREW_SKILLS="$TEST_SKILLS_DIR" sh scripts/fetch-deps.sh --repo-skills-only >/dev/null
+for skill in spec-writer dev-bugfix-workflow codebase-creation; do
+    if [ ! -f "$TEST_SKILLS_DIR/$skill/SKILL.md" ]; then
+        echo "  ✗ Installer did not copy $skill"
+        exit 1
+    fi
+    echo "  ✓ Installer copied $skill"
+done
+
+if ! grep -q "US-1 Task intake and research" ".kiro/specs/superbuilder-agent/requirements.md"; then
+    echo "  ✗ Requirements missing shared task intake"
+    exit 1
+fi
+if ! grep -q "Shared task intake (superbuilder agent)" ".kiro/specs/superbuilder-agent/design.md"; then
+    echo "  ✗ Design missing shared task intake"
+    exit 1
+fi
+if ! grep -q "US-12 Fresh clone for every task and PR" ".kiro/specs/superbuilder-agent/requirements.md"; then
+    echo "  ✗ Requirements missing fresh-clone story"
+    exit 1
+fi
+if ! grep -q "T12 | Fresh clone for every new task and PR" ".kiro/specs/superbuilder-agent/design.md"; then
+    echo "  ✗ Design missing fresh-clone tradeoff"
+    exit 1
+fi
+if ! grep -q "US-13 Repo-authored skill installation" ".kiro/specs/superbuilder-agent/requirements.md"; then
+    echo "  ✗ Requirements missing repo-skill installation story"
+    exit 1
+fi
+if ! grep -q "T13 | Install repo-authored pipeline skills" ".kiro/specs/superbuilder-agent/design.md"; then
+    echo "  ✗ Design missing skill-installation tradeoff"
+    exit 1
+fi
+if ! grep -q "US-14 One workflow with one bifurcation" ".kiro/specs/superbuilder-agent/requirements.md"; then
+    echo "  ✗ Requirements missing one-workflow story"
+    exit 1
+fi
+if ! grep -q "T14 | One workflow with one bifurcation" ".kiro/specs/superbuilder-agent/design.md"; then
+    echo "  ✗ Design missing one-workflow tradeoff"
+    exit 1
+fi
+if ! grep -q "US-10 Pull-request delivery" ".kiro/specs/superbuilder-agent/requirements.md"; then
+    echo "  ✗ Requirements missing PR delivery story"
+    exit 1
+fi
+if ! grep -q "T10 | Feature branch, PR" ".kiro/specs/superbuilder-agent/design.md"; then
+    echo "  ✗ Design missing PR tradeoff"
+    exit 1
+fi
+echo "  ✓ Spec records the PR delivery contract"
+
 echo
 echo "=== All tests passed ==="
 echo
 echo "Summary:"
 echo "  • Agent definition is valid JSON"
 echo "  • All resource paths exist"
-echo "  • Required skills (spec-writer, codebase-creation) are present and valid"
-echo "  • Prompt references the skills and pipeline steps"
-echo "  • Required tools are available"
+echo "  • spec-writer, dev-bugfix-workflow and codebase-creation are present"
+echo "  • Prompt asks for codebase and knowledge-base context"
+echo "  • Every new task and PR starts from a fresh clone"
+echo "  • Repo-authored skills install into the crew store"
+echo "  • Installed skills load by key with skill_search"
+echo "  • One workflow runs development and bug fixes"
+echo "  • spec-writer only writes artifacts"
+echo "  • Graph context precedes the bugfix spec"
+echo "  • PR-only delivery uses one squashed commit per PR"
+echo "  • learn_add is available for durable lessons"
 echo
 echo "The agent can:"
 echo "  1. Read skills via file://skills/** resource"
 echo "  2. Search skills via skill_search tool"
-echo "  3. Load spec-writer via prompt instruction"
-echo "  4. Execute pipeline with available tools (fs_read, fs_write, execute_bash)"
+echo "  3. Route bug and development tasks"
+echo "  4. Use spec-writer for every spec artifact"
+echo "  5. Execute the pipeline with fs_read, fs_write and execute_bash"

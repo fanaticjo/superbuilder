@@ -6,10 +6,10 @@ bug fixing by the owner and any collaborator. Clone it, run
 `sh scripts/fetch-deps.sh`, and every rule below applies unchanged.
 
 ## 1. Project context
-- Project: superbuilder, a repo-local autonomous spec-writing agent.
-- Purpose: research a project, ask material questions, understand any codebase,
-  then write requirements, design and tasks from templates, pass review gates,
-  and implement with tests.
+- Project: superbuilder, a repo-local autonomous development agent.
+- Purpose: take a user task, gather codebase and knowledge-base context, decide
+  whether the task is a bug fix or a development task, write the right spec,
+  pass review gates, and implement with tests.
 - Primary users: this repository's owner and any agent they dispatch.
 
 ## 2. Source of truth
@@ -19,15 +19,51 @@ Read before significant changes: `GLOSSARY.md`,
 conflict.
 
 ## 3. Operating rules
+
+### Fresh clone for every task and PR
+- For every new task and every new PR, clone the target codebase into a fresh
+  workspace, even when it already exists locally.
+- Do not reuse an old checkout for a new task or PR.
+- Record the source path and the fresh clone path. Use that clone for the task
+  or PR and its revisions.
+- When no codebase exists yet, record that fact and create one during
+  implementation.
+
+### Task intake and routing
+- Every request starts as a task, not as an assumed bug. Ask for any missing
+  task description first.
+- Ask whether an existing codebase and a knowledge base or reference documents
+  exist. Record their paths or record that neither exists.
+- Read the task and available context, then classify the work as a bug fix or a
+  development task. Ask the user when the type is still unclear.
+- Load the installed `dev-bugfix-workflow` skill for both bug fixes and
+  development tasks. It is the complete workflow for both. Follow its
+  development path or bug path. Load `spec-writer` only at the spec-writing step
+  to write artifacts. Use `skill_search` to load skills by key. When working
+  inside the superbuilder repo, reading `skills/<skill-key>/SKILL.md` directly
+  is also allowed.
+- If a skill is missing, run `sh scripts/fetch-deps.sh` from the superbuilder
+  repo to install repo-authored skills into the crew store, then retry.
+
+### Research, graph context and specs
 - Research before spec: record sources used (URLs or paths).
+- Ask only questions whose answers change the spec; state the default otherwise.
 - Understand codebases through the graph, not grepping: run
   `python3 scripts/graphify_runner.py <repo-root>` and read
   `graphify-out/GRAPH_REPORT.md`; query `graph.json` when it exists.
-- Refresh external sources with `sh scripts/fetch-deps.sh`; never hand-copy a
-  third-party skill or engine into this repository.
-- Ask only questions whose answers change the spec; state the default otherwise.
+- For a bug, reproduce the defect and build the code graph before writing
+  `bugfix.md`. If no codebase exists, record why the graph stage is skipped.
+- Use the installed `spec-writer` skill only to write or change a spec
+  artifact. It writes feature specs and bugfix specs; it does not research,
+  run graphify, review, approve, implement or test. The calling workflow owns
+  those stages and supplies the evidence. The bugfix workflow calls it at the
+  spec-writing stage; it does not replace the bug investigation.
 - Copy templates from `templates/` for every new spec.
 - Every design artifact carries a `## Tradeoffs` table with real alternatives.
+- Refresh external sources with `sh scripts/fetch-deps.sh`; never hand-copy a
+  third-party skill or engine into this repository.
+
+### Review and implementation
 - Review gates before approval: `grill-with-docs`, `sr-engineer`
   (`agents/sr-engineer.json`), `ponytail`, `asd-ste100`.
 - Implementation tasks carry a unit test and, when they cross components, an
@@ -35,6 +71,22 @@ conflict.
 - After implementation, run the `ponytail` and `thermo-nuclear-code-quality-review`
   passes and record their findings.
 - Use plain, unambiguous wording (asd-ste100): one reading per sentence.
+
+### Delivery through pull requests
+- Never push directly to `main`, `master` or `mainline`.
+- Create a feature branch, commit there, and open a pull request.
+- Keep one commit per pull request. Before opening the PR, squash local commits
+  into one commit. After review changes, amend or squash again so the same PR
+  still has one commit.
+- Update the PR branch with `git push --force-with-lease origin <feature-branch>`
+  after squashing. Never force-push a protected branch.
+- Do not merge until review and required checks pass.
+
+### Memory
+- Save durable user corrections, preferences and important lessons immediately
+  with `learn_add`. Save what to do and what to avoid.
+- Do not save secrets, credentials or one-off task details as lessons.
+- Record project-specific decisions in the spec or an ADR as well as memory.
 
 ## 4. Planning and validation
 Before a non-trivial change: read the relevant docs, inspect the code, list

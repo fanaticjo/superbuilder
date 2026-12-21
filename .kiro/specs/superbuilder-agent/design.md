@@ -1,53 +1,56 @@
-# Design — superbuilder spec-writing agent
+# Design — superbuilder autonomous development agent
 
 ## 1. System overview
 superbuilder is a repo-local autonomous agent that writes specs and implements
-them. Given a project idea or an existing codebase, it runs research, asks only
-material follow-up questions, understands the code through a generated graph,
-writes requirements/design/tasks from templates, passes multi-lens review gates,
-and then implements with tests. Repo-local means every artifact (templates,
-skills, reviewer agents, scripts, tests, specs) lives inside the cloned
-repository, so the owner and collaborators share one context.
+them. Every request starts as a task. Every new task and every new PR starts
+from a fresh clone, even when the codebase already exists locally. The agent
+asks for existing codebase and knowledge-base context, classifies the work as a
+bug fix or a development task, and loads `dev-bugfix-workflow`. That single
+workflow shares research, graph context, review, approval, implementation,
+post-implementation passes and PR delivery. The bifurcation contains only
+bug-specific reproduction and root-cause analysis, the spec artifact type, and
+the test types. `spec-writer` writes spec artifacts only and does not own the
+process. Repo-local means every artifact (templates, skills, reviewer agents,
+scripts, tests, specs) lives inside the cloned repository, so the owner and
+collaborators share one context.
 
 ## 2. Pipeline (state machine)
 
-The superbuilder agent first determines whether the work is a bug fix or a new
-feature by reading the user's request (bug signals: fix, bug, broken, crashes;
-feature signals: add, build, create, new). If unclear, it asks. Then it loads
-the appropriate skill.
-
-### Feature spec pipeline (spec-writer skill):
+### Shared task intake (superbuilder agent):
 ```
-idea/codebase
-  -> research (kirocrew-research agent or local/web research; sources recorded)
-  -> follow-up questions (material decisions only, with defaults)
-  -> graphify (scripts/graphify_runner.py shells out to graphify CLI over a codebase, when one exists)
-  -> spec write from templates/ (requirements -> design -> tasks)
-  -> review gates (grill-with-docs, sr-engineer, ponytail, asd-ste100)
-  -> apply review comments, re-check tradeoffs and simpler designs
-  -> approval
-  -> implementation (skills/codebase-creation for new codebases)
-  -> unit + integration tests per functional use case
-  -> ponytail + thermo-nuclear code-quality passes
+user task or new PR
+  -> clone the target codebase into a fresh workspace, even if a local copy exists
+  -> record the source path and fresh clone path
+  -> ask for missing task description
+  -> ask for existing codebase path and knowledge base/reference paths
+  -> record the paths or record that neither exists
+  -> classify as bug fix or development task from the task and supplied context
+  -> ask the user only if the type is still unclear
+  -> load dev-bugfix-workflow; it runs shared research and the matching branch
 ```
 
-### Bugfix pipeline (dev-bugfix-workflow skill):
+### Development and bugfix pipeline (dev-bugfix-workflow skill):
 ```
-reproduce defect (run code, capture error; ask for context if cannot reproduce, max 3 attempts)
-  -> write bugfix.md from template (current/expected/unchanged behavior, constraints)
-  -> graphify (find root cause via code graph, when codebase exists)
-  -> root cause analysis (cite graph)
-  -> implement fix (smallest change)
-  -> 3 test types (reproduction, fix validation, regression)
-  -> review gates (same as features)
-  -> approval
-  -> post-fix passes (ponytail, thermo-nuclear)
-  -> document (commit hash, blast radius, follow-up)
+shared: task intake -> fresh clone -> classify
+  -> bug only: reproduce
+  -> shared: research -> graph context
+  -> bug only: root cause
+  -> spec-writer writes artifacts (bugfix.md or requirements/design/tasks)
+  -> shared: review gates -> approval -> implement
+  -> tests: bug 3 types; development unit + integration
+  -> shared: post-implementation passes -> PR
 ```
 
-**Note:** The bugfix workflow may invoke spec-writer during the "write bugfix.md"
-stage if the bug requires a full spec (requirements/design/tasks) rather than
-just bugfix.md.
+`spec-writer` writes spec artifacts only. `dev-bugfix-workflow` owns the process
+for both task types and supplies the evidence spec-writer needs. The workflow
+shares review gates, approval, implementation passes and delivery. The only
+bifurcation is bug reproduction/root cause, the spec artifact type and the test
+types.
+
+Durable corrections and important lessons go to `learn_add`. Project-specific
+decisions also land in the spec or an ADR. All repository changes travel
+through a feature branch and a pull request; a PR keeps one commit after every
+revision.
 
 Markdown artifacts are the contract between stages; each stage reads and writes
 files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
@@ -56,39 +59,63 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 ## 3. Components
 | Component | Responsibility |
 |---|---|
-| `templates/*.tpl` | the fixed artifact shape: requirements (EARS), design (with `## Tradeoffs`), tasks, bugfix (defect, fix, unchanged behavior) |
-| `skills/spec-writer/SKILL.md` | Feature spec pipeline instructions: research, graphify, write requirements/design/tasks, review gates, implement. 8 stages. |
-| `skills/dev-bugfix-workflow/SKILL.md` | Bugfix pipeline instructions: reproduce defect, write bugfix.md, find root cause via graph, implement fix with 3 test types (reproduction, fix validation, regression), run review gates, document blast radius. 10 stages. May invoke spec-writer if the bug needs a full spec. |
+| `templates/*.tpl` | the fixed artifact shape: requirements (EARS), design (with `## Tradeoffs`), tasks, bugfix (defect, fix, unchanged behavior, graph context) |
+| `skills/spec-writer/SKILL.md` | Artifact-only writer. Development mode writes `requirements.md`, `design.md` and `tasks.md`; bugfix mode writes `bugfix.md`. It does not research, graphify, review, approve, implement or test. |
+| `skills/dev-bugfix-workflow/SKILL.md` | Complete workflow for development and bug fixes with one bifurcation: shared context/research/graph, review, approval, implementation passes and PR; bug-specific reproduction/root cause, artifact type and test types. Includes a mermaid flow diagram. |
 | `skills/codebase-creation/SKILL.md` | scaffolding rules for new codebases created from approved tasks |
-| `agents/superbuilder.json` | main agent definition: determines bug vs feature by reading user's words, then loads dev-bugfix-workflow or spec-writer |
+| `agents/superbuilder.json` | main agent definition: fresh clone per task/PR, shared task intake, codebase/knowledge-base questions, bug/development classification, loads `dev-bugfix-workflow` for both task types, uses spec-writer only for artifacts, PR-only delivery and memory rules |
 | `agents/sr-engineer.json` | senior-engineer reviewer agent definition for the review gate |
 | `scripts/graphify_runner.py` | thin runner: locates and invokes the graphify CLI (`graphify update <root> --force`) and returns the graph.json path |
 | `.deps/` (gitignored) | clones of every external source named in `scripts/fetch-deps.sh`: graphify, the ponytail suite, the thermo-nuclear skills, the Matt Pocock skills used here, asd-ste100, and the AWS Agent Toolkit context |
-| `scripts/fetch-deps.sh` | one command that clones or `git pull`s every external source into gitignored `.deps/`, syncs used skills into the crew skills store, and installs the graphify CLI (PyPI `graphifyy`) |
+| `scripts/fetch-deps.sh` | one command that clones or `git pull`s every external source into gitignored `.deps/`, syncs repo-authored pipeline skills (`spec-writer`, `dev-bugfix-workflow`, `codebase-creation`) and external skills into the crew skills store, and installs the graphify CLI (PyPI `graphifyy`) |
 | `docs/aws-context.md` | AWS Agent Toolkit MCP context and prescriptive-guidance links |
 | `docs/adr/` | decision records backing the design's tradeoff entries |
 | `GLOSSARY.md`, `AGENTS.md` | shared vocabulary and agent operating rules |
-| `tests/` | unit and integration coverage for `graphify_runner.py` |
+| `tests/` | unit and integration coverage for `graphify_runner.py`; contract checks for agent intake, skill routing, PR and memory rules |
 
 ## 4. Data flow
-1. Research output lands in the spec session context with source URLs/paths.
-2. `graphify_runner.py` emits `graphify-out/graph.json` (plus graph.html and
-   GRAPH_REPORT.md) inside the mapped root; specs cite the report and query the
-   graph instead of grepping.
-3. Templates are instantiated into `.kiro/specs/<name>/{requirements,design,tasks}.md`.
-4. Review comments are appended to the design's `## Review log` before approval.
-5. Approved tasks drive implementation; test commands live in each task.
+1. `fetch-deps.sh` installs repo-authored pipeline skills into the crew skills
+   store. The agent loads them by key with `skill_search`, not by assuming a
+   repo-relative path exists in the user's project.
+2. A new task or PR starts with a fresh clone of the target codebase, even
+   when a local copy exists. The agent records the source path and clone path.
+   Task intake then records the task, codebase path and knowledge-base paths.
+   The agent classifies the task and loads `dev-bugfix-workflow` for both types.
+3. Research output lands in the spec session context with source URLs/paths.
+4. `graphify_runner.py` emits `graphify-out/graph.json` (plus graph.html and
+   GRAPH_REPORT.md) inside the mapped root. Development specs use it as input.
+   Bugfixes must build it before `bugfix.md` when a codebase exists.
+5. `spec-writer` instantiates feature templates into
+   `.kiro/specs/<name>/{requirements,design,tasks}.md`, or the bugfix template
+   into `.kiro/specs/<bug-name>/bugfix.md`. It writes artifacts only.
+6. Review comments are appended to the spec's `## Review log` before approval.
+7. Approved tasks drive implementation; test commands live in each task.
+8. The finished change lands on a feature branch with one squashed commit and a
+   pull request. Durable lessons go to `learn_add`; project decisions also go to
+   the spec or an ADR.
 
 ## 5. Error and edge behavior
-- Missing codebase path: graphify stage is skipped and the design records that.
+- Missing task description: ask for the task before classification.
+- Missing codebase path: graphify stage is skipped and the spec records that.
+- Existing local checkout: clone it into a fresh workspace; do not reuse it for
+  a new task or PR.
+- Missing knowledge base: record that none was supplied; do not invent one.
+- Unclear task type: ask whether it is a bug fix or a development task.
 - Unanswered follow-up: the recorded default is used and named in the spec.
 - Review disagreement: the human's ruling wins; the design records it as an ADR.
+- Direct push to a protected branch: stop and move the work to a feature branch
+  and pull request.
 
 ## 6. Testing strategy
 - Unit: the runner helpers (command build, output path, binary location fallback)
   tested in tests/unit/test_graphify_runner.py.
 - Integration: run the graphify CLI through the runner over a fixture tree,
   asserting graph.json exists and carries nodes (tests/integration).
+- Agent contract: `tests/test_agent_definition.sh` checks fresh-clone rules,
+  task intake, codebase and knowledge-base questions, installed-skill loading,
+  repo-authored skill installation, the single workflow bifurcation,
+  artifact-only spec-writer, PR rules, squash-on-revision and `learn_add`
+  access.
 - Functional use case: spec-write pipeline exercised on this very repo — its own
   spec and organization are the acceptance artifact.
 
@@ -101,12 +128,19 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 | T4 | Review gates run as skill lenses inside one session in the MVP; `agents/sr-engineer.json` ships for later separate spawning | spawning three isolated reviewer agents now; no automated gates, human review only | keeps MVP single-process; same review questions apply; spawning is additive later; no-gates alternative rejected because it removes the simpler-design check and the multi-lens coverage that caught missing alternatives in this spec's own design |
 | T5 | AWS stays documented context plus a later wiring task (T-below) | wire `aws-core` MCP into the crew now | no AWS work is in the MVP path; context doc keeps the integration one task away |
 | T6 | One spec for the agent itself; per-project specs later | mega-spec covering future phases | one spec per feature, per Kiro best practice; keeps review focused |
-| T7 | Separate bugfix workflow skill (dev-bugfix-workflow) | bugfix steps embedded in spec-writer skill | bugfix has its own 10-stage process (reproduce with retry limit, root cause, 3 test types, blast radius documentation); keeping it in spec-writer would mix two workflows; agent routes to the appropriate skill by reading user's words for bug vs feature signals |
+| T7 | One `dev-bugfix-workflow` skill runs both development tasks and bug fixes | a separate development workflow and bug workflow; bugfix steps embedded in spec-writer | one workflow with one bifurcation: shared research/graph/review/approval/implementation/delivery, with only reproduction/root cause, spec type and test types differing |
+| T8 | Shared task intake before either workflow | let each skill ask its own opening questions; assume every request is a bug | one place gathers codebase and knowledge-base context and classifies the work; prevents bug-first assumptions and repeated questions (ADR-0006) |
+| T9 | One artifact-only spec-writer writes both feature and bugfix specs | let spec-writer run the full development pipeline; duplicate spec-writing rules inside dev-bugfix-workflow | the workflow owns the process; spec-writer only turns supplied evidence into requirements/design/tasks or bugfix.md (ADR-0006) |
+| T10 | Feature branch, PR, and one squashed commit per PR | direct pushes to mainline; leave every review revision as a separate commit | protects mainline and leaves one reviewable change; force-with-lease only updates our feature branch (ADR-0007) |
+| T11 | Save durable lessons with `learn_add`, plus project decisions in specs/ADRs | rely on chat history; store everything in memory | memory carries user corrections across sessions while the repo keeps project decisions reviewable; one-off details and secrets stay out (ADR-0008) |
+| T12 | Fresh clone for every new task and PR, even with a local codebase | reuse the existing local checkout; clone only when no local copy exists | a fresh clone removes stale branches, uncommitted state and hidden local changes; it also prevents the merge conflicts that a reused checkout can carry (ADR-0009) |
+| T13 | Install repo-authored pipeline skills into the crew store and load them by key with `skill_search` | rely only on repo-relative `skills/<skill-key>/SKILL.md` paths | the agent works from user projects, not only the superbuilder repo; `fetch-deps.sh` owns the sync, with a repo-path fallback only inside the superbuilder repo |
+| T14 | One workflow with one bifurcation | separate development and bug workflows; spec-writer runs the development pipeline | development and bug work share research, graph, review, approval, implementation passes and delivery; only reproduction/root cause, spec type and test types differ (ADR-0010) |
 
-Simpler-design check (thermo-nuclear style, applied at design time): no layer,
-queue or abstraction exists in this design that the pipeline does not already
-need; stages are plain files, one installed engine behind a thin runner, and
-one fetch script for external sources.
+Simpler-design check (thermo-nuclear style, applied at design time): shared
+intake and one spec-writer remove duplicated rules instead of adding a new
+service or router. PR branches and memory use existing tools. No extra layer is
+needed.
 
 ## 8. Review log
 - `grill-with-docs` (grilling + domain-modeling lenses), 2026-12-19: frontier
@@ -163,3 +197,29 @@ one fetch script for external sources.
   before loading); tasks.md T3.1-T3.4 rewritten as sentences (not parenthetical
   lists); agents/superbuilder.json prompt rewritten with routing logic as first
   section. Verdict after fixes: APPROVE.
+- Workflow contract review, 2026-12-21: user comments applied — every request
+  now starts with shared task intake and codebase/knowledge-base questions; the
+  bug graph stage now precedes `bugfix.md`; root cause precedes the bugfix spec;
+  spec-writer now owns feature and bugfix specs; PR-only delivery uses one
+  squashed commit per PR; durable corrections and important lessons use
+  `learn_add`. Updated AGENTS.md, both skills, the agent definition, templates,
+  tests and ADRs 0006–0008. Verdict: APPROVE.
+- Fresh-clone amendment (ADR-0009), 2026-12-21: user comment applied — every
+  new task and every new PR starts with a fresh clone, even when the codebase
+  exists locally. The agent records the source and clone paths and keeps that
+  clone for the task or PR revisions. Updated AGENTS.md, the agent definition,
+  both skills, specs, templates, guides and contract tests. This task used a
+  fresh clone under the session scratch directory. Verdict: APPROVE.
+- Skill-loading fix, 2026-12-21: the bugfix workflow was missing from the crew
+  store because `fetch-deps.sh` only synced external skills. Added
+  `sync_repo_skills` and `--repo-skills-only`, installed `spec-writer`,
+  `dev-bugfix-workflow` and `codebase-creation`, and changed the agent prompt to
+  load installed skills by key with `skill_search`. Verified the skill loads by
+  key. Verdict: APPROVE.
+- Workflow bifurcation clarification, 2026-12-21: user steering applied —
+  `dev-bugfix-workflow` now runs both development tasks and bug fixes through
+  one workflow. `spec-writer` only writes artifacts. Shared stages are context,
+  research, graph, review, approval, implementation, post-implementation passes
+  and PR. The bifurcation contains only bug reproduction/root cause, spec type
+  and test types. Updated AGENTS.md, the agent definition, both skills, specs,
+  guides and contract tests. Verdict: APPROVE.

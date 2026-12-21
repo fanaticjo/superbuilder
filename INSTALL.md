@@ -10,11 +10,12 @@ cd superbuilder
 # 2. Fetch dependencies (external skills + graphify engine)
 sh scripts/fetch-deps.sh
 
-# 3. Create a superbuilder agent in Kiro Crew
-kirocrew agent create superbuilder --from agents/superbuilder.json
+# 3. Install the Kiro agent (copy the definition into Kiro's agent directory)
+mkdir -p ~/.kiro/agents
+cp agents/superbuilder.json ~/.kiro/agents/superbuilder.json
 
 # 4. Start a chat with the superbuilder agent
-kirocrew chat --agent superbuilder
+kiro-cli chat --agent superbuilder
 ```
 
 ## Detailed Installation Steps
@@ -32,29 +33,25 @@ sh scripts/fetch-deps.sh
 
 The fetch script:
 - Clones external skill repositories into `.deps/` (gitignored)
-- Syncs skills to `~/.kiro/crew/skills/`
+- Syncs repo-authored skills (`spec-writer`, `dev-bugfix-workflow`,
+  `codebase-creation`) into `~/.kiro/crew/skills/`
+- Syncs external skills into the same store
 - Installs the graphify CLI (`graphifyy` package)
 
-### 2. Install the Agent in Kiro Crew
+### 2. Install the Agent in Kiro
 
-**Option A: CLI (recommended)**
-
-```bash
-kirocrew agent create superbuilder --from agents/superbuilder.json
-```
-
-**Option B: Manual copy**
+Copy the agent definition into Kiro's global agent directory:
 
 ```bash
-cp agents/superbuilder.json ~/.kiro/agents/
+mkdir -p ~/.kiro/agents
+cp agents/superbuilder.json ~/.kiro/agents/superbuilder.json
 ```
 
-**Option C: Dashboard**
+For a project-local install, copy it to `.kiro/agents/superbuilder.json` inside
+the project instead.
 
-1. Open Kiro Crew Dashboard
-2. Go to **Agents** (or **Customize → Agents**)
-3. Click **Add Agent** or **Import Agent**
-4. Select `agents/superbuilder.json`
+If your operating system blocks the copy, import `agents/superbuilder.json`
+through Kiro's agent UI instead.
 
 ### 3. Verify Installation
 
@@ -63,7 +60,7 @@ cp agents/superbuilder.json ~/.kiro/agents/
 kirocrew agent list
 
 # Check skills are installed
-ls ~/.kiro/crew/skills/ | grep -E "spec-writer|codebase-creation|ponytail|thermo"
+ls ~/.kiro/crew/skills/ | grep -E "spec-writer|dev-bugfix-workflow|codebase-creation|ponytail|thermo"
 
 # Verify graphify CLI
 which graphify
@@ -76,47 +73,63 @@ python3 -c "import graphifyy; print('OK')"
 ### Start a Session
 
 ```bash
-# Start a chat with superbuilder agent
-kirocrew chat --agent superbuilder
-
-# Or start in a specific project directory
-cd ~/your-project
-kirocrew chat --agent superbuilder
+# Start from a fresh workspace. The agent clones the target codebase for each
+# new task or PR, even when a local copy exists.
+mkdir -p ~/superbuilder-work
+cd ~/superbuilder-work
+kiro-cli chat --agent superbuilder
 ```
 
 ### In the Chat
 
-Once in the superbuilder session, tell it to run:
+Give superbuilder a development task or a bug:
 
 ```
-Load the spec-writer skill and write a spec for this project.
+Add user authentication with JWT to this project.
 ```
 
-Or for a specific feature:
+```
+Bug: the login form crashes on an empty email.
+```
 
-```
-Load spec-writer and create a spec for [feature description].
-```
+The agent asks whether an existing codebase and a knowledge base exist, then
+classifies the task. Both development tasks and bugs use
+`dev-bugfix-workflow`. The workflow calls `spec-writer` only to write specs.
+You do not need to name a skill.
 
 ### The Pipeline Runs Automatically
 
 The agent will:
-1. Research your project (reads code, searches docs)
-2. Ask you material questions (with defaults)
-3. Build a code graph if codebase exists (`graphify_runner.py`)
-4. Write requirements, design, tasks from templates
-5. Run review gates (grill-with-docs, sr-engineer, ponytail, asd-ste100)
-6. Implement with unit + integration tests
-7. Run post-implementation quality passes
+1. Clone the codebase into a fresh workspace, even when a local copy exists
+2. Ask for missing task details, codebase path and knowledge-base paths
+3. Classify the task as a bug fix or a development task
+4. Load `dev-bugfix-workflow` for both task types
+5. For a bug: reproduce the defect before graph context
+6. Research the task and build graph context
+7. For a bug: find the root cause
+8. Call `spec-writer` only to write the spec artifacts
+9. Run review gates (grill-with-docs, sr-engineer, ponytail, asd-ste100)
+10. Get approval, then implement
+11. Run unit + integration tests, or 3 bug-fix test types
+12. Run post-implementation quality passes
+13. Open a pull request with one squashed commit
+
+### Delivery and memory
+
+- Clone the codebase into a fresh workspace for every new task and every new
+  PR, even when it already exists locally. Do not reuse an old checkout.
+- Never push directly to `main`, `master` or `mainline`.
+- Squash PR review revisions into the PR's single commit.
+- The agent saves durable corrections and important lessons with `learn_add`.
 
 ### Example Commands
 
 ```bash
-# Spec a new feature
-"Write a spec for user authentication with JWT"
+# Spec a new feature (the agent asks for codebase and knowledge-base context)
+"Add user authentication with JWT"
 
-# Fix a bug through the pipeline
-"Bug: login form crashes on empty email. Write a bugfix spec."
+# Fix a bug through the pipeline (graph context comes before bugfix.md)
+"Bug: login form crashes on empty email."
 
 # Implement from an existing spec
 "Implement the tasks in .kiro/specs/auth-feature/"
@@ -140,7 +153,8 @@ Everyone on the team:
 
 1. Clones the same `superbuilder` repo
 2. Runs `sh scripts/fetch-deps.sh` once
-3. Installs the agent: `kirocrew agent create superbuilder --from agents/superbuilder.json`
+3. Installs the agent: copy `agents/superbuilder.json` to
+   `~/.kiro/agents/superbuilder.json`
 4. Uses the same templates, skills, and pipeline
 
 The repo is the shared context — same templates, same review gates, same workflow.
@@ -149,16 +163,20 @@ The repo is the shared context — same templates, same review gates, same workf
 
 **Agent not found:**
 ```bash
-kirocrew agent list  # check it's installed
-kirocrew agent create superbuilder --from ~/superbuilder/agents/superbuilder.json
+ls ~/.kiro/agents/superbuilder.json  # check the file exists
+kiro-cli agent list                  # check Kiro sees it
 ```
 
 **Skills missing:**
 ```bash
 cd ~/superbuilder
-sh scripts/fetch-deps.sh
+sh scripts/fetch-deps.sh --repo-skills-only
 ls ~/.kiro/crew/skills/
 ```
+
+This installs `spec-writer`, `dev-bugfix-workflow` and `codebase-creation`
+without fetching external sources. Use `sh scripts/fetch-deps.sh` to refresh
+both repo-authored and external skills.
 
 **Graphify not found:**
 ```bash
@@ -169,9 +187,11 @@ cd ~/superbuilder && sh scripts/fetch-deps.sh
 
 **Permission denied on `~/.kiro/agents/`:**
 
-Use the CLI command instead of manual copy:
+Copy the file from a terminal outside the Kiro Crew sandbox, or import
+`agents/superbuilder.json` through Kiro's agent UI:
+
 ```bash
-kirocrew agent create superbuilder --from agents/superbuilder.json
+cp ~/superbuilder/agents/superbuilder.json ~/.kiro/agents/superbuilder.json
 ```
 
 ## Next Steps
