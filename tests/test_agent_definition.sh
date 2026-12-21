@@ -86,6 +86,7 @@ PROMPT_TERMS=(
     "skill_search"
     "one bifurcation"
     "automated review"
+    "repository name"
     "Never push directly"
     "one commit per PR"
     "learn_add"
@@ -193,6 +194,26 @@ echo "  ✓ Bugfix workflow loads spec-writer through skill_search"
 
 if ! grep -q "Graph context" "$SKILLS_DIR/spec-writer/SKILL.md"; then
     echo "  ✗ spec-writer does not require graph context"
+    exit 1
+fi
+if ! grep -q "This skill handles both development tasks and bug fixes through one workflow" "$BUGFIX_SKILL"; then
+    echo "  ✗ dev-bugfix-workflow does not cover both task types"
+    exit 1
+fi
+if ! grep -q "The only bifurcation" "$BUGFIX_SKILL"; then
+    echo "  ✗ dev-bugfix-workflow does not define the single bifurcation"
+    exit 1
+fi
+if ! grep -q "repository name" "$BUGFIX_SKILL"; then
+    echo "  ✗ dev-bugfix-workflow does not ask for a repository name"
+    exit 1
+fi
+if ! grep -q "repository name" "$SKILLS_DIR/codebase-creation/SKILL.md"; then
+    echo "  ✗ codebase-creation does not confirm the repository name"
+    exit 1
+fi
+if ! grep -q "product name" "$SKILLS_DIR/codebase-creation/SKILL.md"; then
+    echo "  ✗ codebase-creation does not propose the product name"
     exit 1
 fi
 if ! grep -q "Automated review gates — run before human review" "$BUGFIX_SKILL"; then
@@ -327,6 +348,14 @@ if ! grep -q "T16 | Run all automated review gates before human review" ".kiro/s
     echo "  ✗ Design missing automated-review tradeoff"
     exit 1
 fi
+if ! grep -q "US-17 Repository name for a new codebase" ".kiro/specs/superbuilder-agent/requirements.md"; then
+    echo "  ✗ Requirements missing repository-name story"
+    exit 1
+fi
+if ! grep -q "T17 | Ask for the repository name" ".kiro/specs/superbuilder-agent/design.md"; then
+    echo "  ✗ Design missing repository-name tradeoff"
+    exit 1
+fi
 if ! grep -q "US-10 Pull-request delivery" ".kiro/specs/superbuilder-agent/requirements.md"; then
     echo "  ✗ Requirements missing PR delivery story"
     exit 1
@@ -352,6 +381,7 @@ echo "  • One workflow runs development and bug fixes"
 echo "  • spec-writer only writes artifacts"
 echo "  • Graph context precedes the bugfix spec"
 echo "  • Automated reviews run before human approval"
+echo "  • New codebases ask for a repository name before scaffolding"
 echo "  • PR-only delivery uses one squashed commit per PR"
 echo "  • learn_add is available for durable lessons"
 echo

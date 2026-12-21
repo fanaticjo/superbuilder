@@ -39,6 +39,10 @@
   Findings are applied before the human sees the spec.
 - **human review**: the approval step after all automated gates pass. Human
   comments trigger another automated review pass before implementation.
+- **repository name**: the name chosen for a new codebase after spec approval
+  and before scaffolding. If the product name is final, the agent proposes it
+  and asks for confirmation; otherwise the agent asks for a name. The choice is
+  recorded in `tasks.md` and the design.
 - **codebase-creation**: scaffolding a new codebase from approved tasks using
   `skills/codebase-creation/SKILL.md`.
 - **sr-engineer**: the senior-engineer reviewer defined in

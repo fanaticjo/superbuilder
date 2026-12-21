@@ -66,7 +66,7 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 | `templates/*.tpl` | the fixed artifact shape: requirements (EARS), design (with `## Tradeoffs`), tasks, bugfix (defect, fix, unchanged behavior, graph context) |
 | `skills/spec-writer/SKILL.md` | Artifact-only writer. Development mode writes `requirements.md`, `design.md` and `tasks.md`; bugfix mode writes `bugfix.md`. It does not research, graphify, review, approve, implement or test. |
 | `skills/dev-bugfix-workflow/SKILL.md` | Complete workflow for development and bug fixes with one bifurcation: shared context/research/graph, review, approval, implementation passes and PR; bug-specific reproduction/root cause, artifact type and test types. Includes a mermaid flow diagram. |
-| `skills/codebase-creation/SKILL.md` | scaffolding rules for new codebases created from approved tasks |
+| `skills/codebase-creation/SKILL.md` | scaffolding rules for new codebases created from approved tasks; asks for the repository name first, proposing the product name when final |
 | `agents/superbuilder.json` | main agent definition: fresh clone per task/PR, shared task intake, codebase/knowledge-base questions, bug/development classification, loads `dev-bugfix-workflow` for both task types, uses spec-writer only for artifacts, PR-only delivery and memory rules |
 | `agents/sr-engineer.json` | senior-engineer reviewer agent definition for the review gate; if it is not installed, the workflow runs the same review in-session and records it |
 | `scripts/graphify_runner.py` | thin runner: locates and invokes the graphify CLI (`graphify update <root> --force`) and returns the graph.json path |
@@ -99,7 +99,9 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
    accepted findings. Only after every gate passes does it present the spec and
    review log to the human. Human comments trigger another automated review
    pass before implementation.
-7. Approved tasks drive implementation; test commands live in each task.
+7. Approved tasks drive implementation; test commands live in each task. For a
+   new codebase, the workflow asks for the repository name before scaffolding,
+   proposing the product name when it is final, and records the choice.
 8. The finished change lands on a feature branch with one squashed commit and a
    pull request. Durable lessons go to `learn_add`; project decisions also go to
    the spec or an ADR.
@@ -109,6 +111,8 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 - Missing codebase path: graphify stage is skipped and the spec records that.
 - Existing local checkout: clone it into a fresh workspace; do not reuse it for
   a new task or PR.
+- No codebase and no repository name: ask before scaffolding. If the product
+  name is final, propose it and ask for confirmation; never invent a name.
 - Missing knowledge base: record that none was supplied; do not invent one.
 - Unclear task type: ask whether it is a bug fix or a development task.
 - Unanswered follow-up: the recorded default is used and named in the spec.
@@ -153,6 +157,7 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 | T14 | One workflow with one bifurcation | separate development and bug workflows; spec-writer runs the development pipeline | development and bug work share research, graph, review, approval, implementation passes and delivery; only reproduction/root cause, spec type and test types differ (ADR-0010) |
 | T15 | One `scripts/install.sh` wraps `fetch-deps.sh` and installs the agent definition | separate manual dependency steps and agent copy; a bespoke installer per harness | one command sets up dependencies, skills and the agent; `KIRO_AGENTS_DIR` supports project-local installs and a backup protects an existing agent file (ADR-0011) |
 | T16 | Run all automated review gates before human review | ask for human approval first; treat human review as the review gate | matches Quip-style collaboration: reviewers comment first, the agent applies findings, then the human reviews a clean spec; human comments trigger another automated pass (ADR-0012) |
+| T17 | Ask for the repository name before scaffolding a new codebase | infer the name from the product/spec without asking | a confirmed name avoids renaming the repo later; when the product name is final, it is the proposed default (ADR-0013) |
 
 Simpler-design check (thermo-nuclear style, applied at design time): shared
 intake and one spec-writer remove duplicated rules instead of adding a new
@@ -261,3 +266,10 @@ needed.
   human. Human document comments trigger another automated pass before
   implementation. Updated AGENTS.md, the agent definition, both skills, specs,
   guides and contract tests. Verdict: APPROVE.
+- Repository naming for new codebases (ADR-0013), 2026-12-21: after spec
+  approval and before scaffolding, the workflow now asks for the repository
+  name. If the product name is final, it proposes that name and asks for
+  confirmation; otherwise it asks for a name. The choice is recorded in
+  `tasks.md` and the design. Updated AGENTS.md, the agent definition,
+  codebase-creation, the workflow, specs, guides and contract tests.
+  Verdict: APPROVE.

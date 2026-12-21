@@ -200,6 +200,16 @@ Then comment on the spec as a human reviewer.
 gates, updates the review log, and presents the spec again. It does not start
 implementation until the human approves.
 
+## Test 16: Repository Name for a New Codebase
+
+Give the agent a new development task with no existing codebase and a final
+product name.
+
+**Expected:** After spec approval and before scaffolding, the agent proposes the
+product name as the repository name and asks for confirmation. If the product
+name is not final, it asks what the repository should be called. It records the
+chosen name in `tasks.md` and the design. It does not invent a name.
+
 ## Automated Verification
 
 The validation script confirms:
@@ -225,6 +235,7 @@ bash tests/test_agent_definition.sh
 14. One workflow runs both task types with one bifurcation
 15. One install script installs dependencies, skills and the agent
 16. Automated reviews run before human approval
+17. New codebases ask for a repository name before scaffolding
 
 ## What Makes It Work
 
@@ -238,6 +249,7 @@ bash tests/test_agent_definition.sh
 8. **Fresh-clone, PR and memory rules** are present in AGENTS.md and both skills
 9. **Installer** copies repo-authored skills into the crew store
 10. **Automated reviews** run before human approval
+11. **Repository name** is confirmed before new codebase scaffolding
 
 ## If Skills Don't Load
 

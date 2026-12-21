@@ -198,6 +198,16 @@ whole onboarding.
   spec again before implementation.
 - Human review SHALL follow automated review; it SHALL NOT replace it.
 
+### US-17 Repository name for a new codebase
+- WHEN no codebase exists and the spec is approved THEN the system SHALL ask
+  for the repository name before scaffolding.
+- WHEN the product name is final THEN the system SHALL propose the product name
+  as the repository name and ask the user to confirm it.
+- WHEN the product name is not final THEN the system SHALL ask what the
+  repository should be called and SHALL NOT invent a name.
+- The system SHALL record the chosen repository name in `tasks.md` and the
+  design, and use it for the local directory and remote repository.
+
 ## 2. Out of scope (non-goals)
 - No hosted service, UI or packaging pipeline in the MVP.
 - No automatic AWS deployment; AWS remains documented context plus a later
