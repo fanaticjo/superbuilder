@@ -200,7 +200,19 @@ if ! grep -q -- "--repo-skills-only" "scripts/fetch-deps.sh"; then
     echo "  ✗ fetch-deps.sh has no repo-skills-only mode"
     exit 1
 fi
-echo "  ✓ fetch-deps.sh installs repo-authored skills"
+if [ ! -f "scripts/install.sh" ]; then
+    echo "  ✗ scripts/install.sh is missing"
+    exit 1
+fi
+if ! sh -n "scripts/install.sh"; then
+    echo "  ✗ scripts/install.sh has invalid shell syntax"
+    exit 1
+fi
+if ! grep -q "fetch-deps.sh" "scripts/install.sh" || ! grep -q "KIRO_AGENTS_DIR" "scripts/install.sh"; then
+    echo "  ✗ install.sh does not install dependencies and the agent"
+    exit 1
+fi
+echo "  ✓ fetch-deps.sh and install.sh are present"
 
 # 10. Run the repo-skills installer and verify the pipeline skills
 echo
@@ -216,6 +228,35 @@ for skill in spec-writer dev-bugfix-workflow codebase-creation; do
     fi
     echo "  ✓ Installer copied $skill"
 done
+
+# 11. Run install.sh in an isolated agent/skills directory
+echo
+echo "Checking one-command install..."
+TEST_INSTALL_ROOT="$PWD/.test-install-$$"
+mkdir -p "$TEST_INSTALL_ROOT/agents" "$TEST_INSTALL_ROOT/skills"
+trap 'rm -rf "$TEST_SKILLS_DIR" "$TEST_INSTALL_ROOT"' EXIT
+KIRO_AGENTS_DIR="$TEST_INSTALL_ROOT/agents" KIROCREW_SKILLS="$TEST_INSTALL_ROOT/skills" sh scripts/install.sh --repo-skills-only >/dev/null
+if [ ! -f "$TEST_INSTALL_ROOT/agents/superbuilder.json" ]; then
+    echo "  ✗ install.sh did not install the agent"
+    exit 1
+fi
+if ! cmp -s "agents/superbuilder.json" "$TEST_INSTALL_ROOT/agents/superbuilder.json"; then
+    echo "  ✗ installed agent differs from the source"
+    exit 1
+fi
+if [ ! -f "$TEST_INSTALL_ROOT/skills/dev-bugfix-workflow/SKILL.md" ]; then
+    echo "  ✗ install.sh did not install the skills"
+    exit 1
+fi
+echo "  ✓ install.sh installed the agent and skills"
+
+printf 'old agent\n' > "$TEST_INSTALL_ROOT/agents/superbuilder.json"
+KIRO_AGENTS_DIR="$TEST_INSTALL_ROOT/agents" KIROCREW_SKILLS="$TEST_INSTALL_ROOT/skills" sh scripts/install.sh --repo-skills-only >/dev/null
+if ! ls "$TEST_INSTALL_ROOT/agents/"superbuilder.json.bak.* >/dev/null 2>&1; then
+    echo "  ✗ install.sh did not back up an existing agent"
+    exit 1
+fi
+echo "  ✓ install.sh backed up the existing agent"
 
 if ! grep -q "US-1 Task intake and research" ".kiro/specs/superbuilder-agent/requirements.md"; then
     echo "  ✗ Requirements missing shared task intake"
@@ -247,6 +288,14 @@ if ! grep -q "US-14 One workflow with one bifurcation" ".kiro/specs/superbuilder
 fi
 if ! grep -q "T14 | One workflow with one bifurcation" ".kiro/specs/superbuilder-agent/design.md"; then
     echo "  ✗ Design missing one-workflow tradeoff"
+    exit 1
+fi
+if ! grep -q "US-15 One-command install" ".kiro/specs/superbuilder-agent/requirements.md"; then
+    echo "  ✗ Requirements missing one-command install story"
+    exit 1
+fi
+if ! grep -q "T15 | One .*scripts/install.sh" ".kiro/specs/superbuilder-agent/design.md"; then
+    echo "  ✗ Design missing install-script tradeoff"
     exit 1
 fi
 if ! grep -q "US-10 Pull-request delivery" ".kiro/specs/superbuilder-agent/requirements.md"; then
