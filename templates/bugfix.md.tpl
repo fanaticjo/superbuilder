@@ -1,5 +1,12 @@
 # Bugfix — {{SPEC_NAME}}
 
+## Task context
+- Task: {{user task}}
+- Existing codebase: {{path, or none}}
+- Fresh clone: {{fresh clone path used for this task/PR}}
+- Knowledge base/reference documents: {{paths, or none}}
+- Code graph: {{graphify-out/GRAPH_REPORT.md path, or why graphify was skipped}}
+
 ## Current behavior (defect)
 WHEN {{condition}} THEN the system {{incorrect behavior}}.
 
@@ -13,9 +20,18 @@ WHEN {{condition}} THEN the system SHALL CONTINUE TO {{existing behavior}}.
 - {{code or behavior that must not change}}
 
 ## Root cause
-{{found during analysis; cite files and lines from the code graph or sources}}
+{{spec-writer records the graph-backed analysis here; cite files and lines}}
 
 ## Tests that prove it
 - Reproduce: {{command}}
 - Fix: {{command}}
 - No regression: {{command}}
+
+## Review log
+- {{gate, date, findings and fixes}}
+
+## Delivery
+- Pull request: {{URL}}
+- Commit: {{single squashed commit hash}}
+- Blast radius: {{files and dependent behavior}}
+- Follow-up work: {{deferred items, or none}}

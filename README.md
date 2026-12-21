@@ -1,9 +1,10 @@
 # superbuilder
 
-A repo-local autonomous spec-writing agent: research first, ask only material
-questions, understand any codebase through a real graph, write
-requirements/design/tasks from templates, pass review gates, then implement
-with tests. Everything superbuilder needs lives in this repository.
+A repo-local autonomous development agent: start with a task, gather codebase
+and knowledge-base context, decide whether it is a bug fix or a development
+task, research, build a code graph, write the right spec from templates, pass
+review gates, then implement with tests and deliver through a pull request.
+Everything superbuilder needs lives in this repository.
 
 ## Repo map
 
@@ -11,35 +12,58 @@ with tests. Everything superbuilder needs lives in this repository.
 |---|---|
 | `.kiro/specs/superbuilder-agent/` | this agent's own spec: requirements (EARS), design (with `## Tradeoffs` and `## Review log`), tasks |
 | `templates/` | artifact shapes every new spec copies: requirements, design, tasks, bugfix |
-| `skills/spec-writer/` | the pipeline skill an agent loads to run superbuilder end to end |
+| `skills/spec-writer/` | artifact-only writer: requirements/design/tasks for development, `bugfix.md` for bugs; no research, graph, review or implementation |
+| `skills/dev-bugfix-workflow/` | complete workflow for development and bug fixes: shared research, graph, review, approval, implementation, tests and PR; bug-specific reproduction, root cause and test types |
 | `skills/codebase-creation/` | scaffolding skill for new codebases created from approved tasks |
 | `skills/example-skill/`, `skills/kiro-spec-best-practices/` | starter skill shape; distilled Kiro spec best practices |
-| `agents/superbuilder.json` | main agent definition: load this in Kiro Crew or Claude to run the pipeline |
+| `agents/superbuilder.json` | main agent definition: fresh clone per task/PR, task intake, bug/development routing, spec-writer rule, PR delivery and durable memory |
 | `agents/sr-engineer.json` | senior-engineer reviewer agent definition used by the review gate |
-| `scripts/fetch-deps.sh` | clones or pulls every external source into gitignored `.deps/`, syncs used skills into the crew store, installs the graphify CLI |
+| `scripts/fetch-deps.sh` | clones or pulls every external source into gitignored `.deps/`, syncs repo-authored and external skills into the crew store, installs the graphify CLI |
 | `scripts/graphify_runner.py` | thin runner over the installed graphify engine |
-| `.deps/` (gitignored) | external clones: graphify, ponytail suite, thermo-nuclear skills, Matt Pocock skills used here, asd-ste100, AWS Agent Toolkit |
+| `.deps/` (gitignored) | external clones: graphify, ponytail suite, thermo-nuclear skills, Matt Pocock skills used here, AWS Agent Toolkit |
 | `docs/aws-context.md` | AWS Agent Toolkit MCP context and prescriptive-guidance links |
 | `docs/adr/` | decision records backing the design's tradeoff rows |
 | `GLOSSARY.md`, `AGENTS.md` | shared vocabulary; agent operating rules |
-| `tests/` | unit and integration coverage for the runner |
+| `tests/` | runner tests and the agent workflow contract checks |
 
 ## Pipeline
 
 ```
-research -> follow-up questions -> graphify -> spec from templates
-        -> review gates (grill-with-docs, sr-engineer, ponytail, asd-ste100)
-        -> approval -> implementation with unit + integration tests
-        -> ponytail + thermo-nuclear code-quality passes
+fresh clone (even when a local codebase exists)
+  -> shared: task intake -> classify -> research (bug: reproduce first)
+  -> graph context
+  -> bug only: root cause
+  -> spec-writer writes artifacts
+     bug: bugfix.md
+     development: requirements/design/tasks
+  -> shared: review gates -> approval -> implementation
+  -> tests: bug 3 types; development unit + integration
+  -> shared: ponytail + thermo-nuclear passes
+  -> feature branch -> one squashed commit -> pull request
 ```
 
 ## Commands
 
 ```zsh
-sh scripts/fetch-deps.sh             # clone or pull external sources; sync skills; install graphify CLI
+sh scripts/fetch-deps.sh             # clone or pull external sources; sync repo and external skills; install graphify CLI
 python3 scripts/graphify_runner.py . # build graphify-out/ for this repo
 python3 -m pytest                    # unit + integration tests
+bash tests/test_agent_definition.sh  # agent and workflow contract checks
 ```
+
+## Working rules
+
+- Clone the codebase into a fresh workspace for every new task and every new
+  PR, even when it already exists locally. Do not reuse an old checkout.
+- Never push directly to `main`, `master` or `mainline`. Use a feature branch
+  and a pull request.
+- Keep one commit per pull request. Squash review revisions into that commit
+  and update the PR branch with `git push --force-with-lease`.
+- Save durable corrections, preferences and important lessons with `learn_add`.
+  Keep project decisions in specs and ADRs.
+- Build graph context before a bugfix spec whenever a codebase exists.
+- Use `spec-writer` for every `requirements.md`, `design.md`, `tasks.md` and
+  `bugfix.md`.
 
 ## External sources
 
@@ -57,16 +81,28 @@ context clone. Re-run it to refresh; upstream commits are the changelog.
 git clone https://github.com/fanaticjo/superbuilder.git
 cd superbuilder
 sh scripts/fetch-deps.sh
-kirocrew agent create superbuilder --from agents/superbuilder.json
-kirocrew chat --agent superbuilder
+mkdir -p ~/.kiro/agents
+cp agents/superbuilder.json ~/.kiro/agents/superbuilder.json
+kiro-cli chat --agent superbuilder
 ```
 
-Then in the chat: `Load the spec-writer skill and write a spec for [your project].`
+Then give it a development task or a bug. It asks for codebase and
+knowledge-base context, classifies the task, and loads `dev-bugfix-workflow` for
+both task types. The workflow calls `spec-writer` only to write specs. You do
+not need to name either skill.
 
 See `INSTALL.md` for detailed installation steps, dashboard setup, troubleshooting, and team onboarding.
 
 ## Installing skills elsewhere
 
-Copy or link a folder under `skills/` into `/Users/biswajit/.kiro/crew/skills/`
-to use it in KiroCrew; any skills.sh-style consumer can read this layout
-directly.
+`sh scripts/fetch-deps.sh` installs the repo-authored pipeline skills into the
+crew store automatically. Use `--repo-skills-only` to refresh just those skills
+without fetching external sources:
+
+```bash
+sh scripts/fetch-deps.sh --repo-skills-only
+```
+
+To install a skill by hand, copy or link a folder under `skills/` into
+`/Users/biswajit/.kiro/crew/skills/`; any skills.sh-style consumer can read this
+layout directly.

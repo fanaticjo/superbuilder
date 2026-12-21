@@ -5,11 +5,12 @@ This document shows how to manually test that the superbuilder agent can invoke 
 ## Test 1: Agent Installation and Availability
 
 ```bash
-# Install the agent
-kirocrew agent create superbuilder --from agents/superbuilder.json
+# Install the Kiro agent
+mkdir -p ~/.kiro/agents
+cp agents/superbuilder.json ~/.kiro/agents/superbuilder.json
 
 # Verify it's installed
-kirocrew agent list | grep superbuilder
+ls ~/.kiro/agents/superbuilder.json
 ```
 
 **Expected:** Agent appears in the list.
@@ -18,7 +19,7 @@ kirocrew agent list | grep superbuilder
 
 ```bash
 cd /path/to/superbuilder
-kirocrew chat --agent superbuilder
+kiro-cli chat --agent superbuilder
 ```
 
 **Expected:** Chat starts with superbuilder agent context.
@@ -31,7 +32,7 @@ In the chat session, run:
 skill_search(query="spec-writer")
 ```
 
-**Expected:** Returns the spec-writer skill from `skills/spec-writer/SKILL.md`.
+**Expected:** Returns the installed `spec-writer` skill from the crew store.
 
 ## Test 4: Load and Invoke Spec-Writer Skill
 
@@ -41,7 +42,10 @@ In the chat session:
 Load the spec-writer skill and show me the pipeline stages.
 ```
 
-**Expected:** Agent reads `skills/spec-writer/SKILL.md` and shows the 8 pipeline stages.
+**Expected:** Agent reads the installed `spec-writer` skill and shows that it
+writes spec artifacts only: requirements/design/tasks for development and
+`bugfix.md` for bugs. It does not research, graphify, review, approve, implement
+or test.
 
 ## Test 5: Verify Resource Access
 
@@ -75,11 +79,13 @@ In the chat session:
 Create a minimal spec for a "hello world" feature using the templates.
 ```
 
-**Expected:** Agent:
-1. Copies templates from `templates/` to `.kiro/specs/hello-world/`
-2. Fills in requirements.md with EARS stories
-3. Creates design.md with a Tradeoffs section
-4. Creates tasks.md
+**Expected:** Agent first asks for codebase and knowledge-base context, then:
+1. Classifies the work as a development task
+2. Loads `dev-bugfix-workflow` and follows its development path
+3. Researches and builds graph context
+4. Loads `spec-writer` only to write requirements, design and tasks
+5. Runs review gates and asks for approval
+6. Implements with unit and integration tests
 
 ## Test 8: Invoke Review Gate
 
@@ -91,6 +97,94 @@ Review the hello-world spec using the ponytail lens.
 
 **Expected:** Agent applies ponytail skill review principles (smallest complete change) to the spec.
 
+## Test 9: Task Intake and Routing
+
+In the chat session, give a development task:
+
+```
+Add a health-check endpoint to this service.
+```
+
+**Expected:** Agent asks for existing codebase and knowledge-base paths, reads
+them, classifies the work as a development task, and loads the installed
+`dev-bugfix-workflow` skill with `skill_search`.
+
+Then give a bug:
+
+```
+The login form crashes when the email is empty.
+```
+
+**Expected:** Agent asks any missing context questions, classifies the work as a
+bug fix, and loads the installed `dev-bugfix-workflow` skill with `skill_search`.
+It does not write `bugfix.md` yet.
+
+## Test 10: Graph Context Before the Bugfix Spec
+
+Continue the bug session with an existing codebase.
+
+**Expected:** The agent:
+1. Reproduces the defect
+2. Runs `python3 scripts/graphify_runner.py <project-root>`
+3. Reads `graphify-out/GRAPH_REPORT.md`
+4. Finds and cites the root cause
+5. Loads `spec-writer` in bugfix mode to write `bugfix.md`
+
+The bugfix spec must not appear before step 2 finishes.
+
+## Test 11: PR and Memory Rules
+
+Ask the agent:
+
+```
+How will you deliver this change, and what will you do with an important correction?
+```
+
+**Expected:** Agent says it will use a feature branch and PR, never push
+directly to a protected mainline, keep one squashed commit after PR revisions,
+and save durable corrections or important lessons with `learn_add`.
+
+## Test 12: Fresh Clone for Every Task and PR
+
+Give the agent a task for a codebase that already exists locally.
+
+**Expected:** The agent:
+1. Clones the codebase into a fresh workspace instead of reusing the local copy
+2. Records the source path and fresh clone path
+3. Uses that clone for all task work, tests and PR revisions
+4. Does not reuse a previous task's checkout
+
+Repeat with a new PR. The agent must clone again, even if the same codebase
+exists locally.
+
+## Test 13: Repo-Authored Skills Are Installed
+
+From the superbuilder repo, run:
+
+```bash
+sh scripts/fetch-deps.sh --repo-skills-only
+```
+
+Then in a chat session, run:
+
+```text
+skill_search(action=read, key=dev-bugfix-workflow)
+```
+
+**Expected:** `spec-writer`, `dev-bugfix-workflow` and `codebase-creation` exist
+under `~/.kiro/crew/skills/`, and `dev-bugfix-workflow` loads by key. The agent
+uses this installed skill for both development tasks and bug fixes.
+
+## Test 14: One Workflow, One Bifurcation
+
+Give the agent a development task, then a bug.
+
+**Expected:** Both tasks load `dev-bugfix-workflow`. The development task uses
+requirements/design/tasks and unit + integration tests. The bug uses
+reproduction, root cause, bugfix.md and 3 test types. Both share review gates,
+approval, post-implementation passes and PR delivery. `spec-writer` only writes
+the spec artifacts.
+
 ## Automated Verification
 
 The validation script confirms:
@@ -99,27 +193,39 @@ The validation script confirms:
 bash tests/test_agent_definition.sh
 ```
 
-✓ All 8 checks pass:
+✓ All checks pass:
 1. Agent JSON is valid
 2. All resource paths exist
-3. Required skills exist and have valid frontmatter
-4. Prompt references both skills
-5. Prompt has all pipeline steps
-6. All required tools are available
+3. All three required skills exist with valid frontmatter
+4. Prompt asks for codebase and knowledge-base context
+5. Prompt routes both task types to dev-bugfix-workflow
+6. Prompt requires spec-writer only for spec artifacts
+7. Prompt has PR-only and one-squashed-commit rules
+8. `learn_add` is allowed
+9. Graph context precedes the bugfix spec
+10. Requirements and design record the PR contract
+11. Every new task and PR starts from a fresh clone
+12. Repo-authored skills install into the crew store
+13. Installed skills load by key with `skill_search`
+14. One workflow runs both task types with one bifurcation
 
 ## What Makes It Work
 
 1. **Resources array** gives the agent read access to `file://skills/**`
 2. **Tools array** includes `skill_search` for discovering skills
-3. **AllowedTools** includes `skill_search` explicitly
-4. **Prompt** tells the agent to "Load and follow the spec-writer skill"
-5. **Skills have triggers** in frontmatter that match common user phrases
+3. **AllowedTools** includes `skill_search` and `learn_add`
+4. **Prompt** starts with a fresh clone and task intake
+5. **Prompt** loads `dev-bugfix-workflow` for both task types
+6. **Prompt** uses `spec-writer` only for spec artifacts
+7. **Bugfix workflow** builds graph context before `bugfix.md`
+8. **Fresh-clone, PR and memory rules** are present in AGENTS.md and both skills
+9. **Installer** copies repo-authored skills into the crew store
 
 ## If Skills Don't Load
 
 **Check 1:** Skills in crew store?
 ```bash
-ls ~/.kiro/crew/skills/ | grep -E "spec-writer|ponytail|thermo"
+ls ~/.kiro/crew/skills/ | grep -E "spec-writer|dev-bugfix-workflow|codebase-creation|ponytail|thermo"
 ```
 
 **Check 2:** Run fetch-deps?

@@ -1,7 +1,7 @@
-# Tasks — superbuilder spec-writing agent
+# Tasks — superbuilder autonomous development agent
 
 - [x] T1. Spec, bugfix and templates
-  - [x] T1.1 Write `.kiro/specs/superbuilder-agent/requirements.md` (EARS stories, bugfix workflow, non-goals)
+  - [x] T1.1 Write `.kiro/specs/superbuilder-agent/requirements.md` (EARS stories, task intake, bugfix workflow, PR and memory rules, non-goals)
   - [x] T1.2 Write `design.md` including the `## Tradeoffs` section
   - [x] T1.3 Add `templates/requirements.md.tpl`, `templates/design.md.tpl`, `templates/tasks.md.tpl`, `templates/bugfix.md.tpl`
 - [x] T2. Repo organization
@@ -9,13 +9,13 @@
   - [x] T2.2 Add `docs/adr/0001`, `docs/adr/0002` backing tradeoffs T1 and T3
   - [x] T2.3 Add `docs/aws-context.md` (Agent Toolkit MCP + prescriptive guidance)
 - [x] T3. Agent and skills content
-  - [x] T3.1 Add `agents/superbuilder.json` main agent definition: determines bug vs feature by reading user's words, then loads the appropriate skill
+  - [x] T3.1 Add `agents/superbuilder.json` main agent definition: fresh clone per task/PR, shared task intake asks for codebase and knowledge-base context, classifies bug vs development task, loads `dev-bugfix-workflow` for both task types, uses spec-writer only for spec artifacts, delivers through PRs and saves durable lessons
   - [x] T3.2 Add `agents/sr-engineer.json` reviewer definition
-  - [x] T3.3 Add `skills/spec-writer/SKILL.md` feature spec pipeline skill: research, graphify, write requirements/design/tasks, run review gates, implement (8 stages)
-  - [x] T3.4 Add `skills/dev-bugfix-workflow/SKILL.md` bugfix pipeline skill: reproduce defect (max 3 attempts), write bugfix.md, find root cause via graph, implement fix with 3 test types (reproduction/fix validation/regression), run review gates, document blast radius (10 stages). Includes mermaid flow diagram. May invoke spec-writer for complex bugs.
+  - [x] T3.3 Add `skills/spec-writer/SKILL.md` artifact-only spec writer: development mode writes requirements/design/tasks; bugfix mode writes bugfix.md; no research, graphify, review, approval, implementation or tests
+  - [x] T3.4 Add `skills/dev-bugfix-workflow/SKILL.md` complete workflow for development and bug fixes with one bifurcation: shared research/graph/review/approval/implementation/delivery, bug-specific reproduction/root cause, spec type and test types. Includes mermaid flow diagram.
   - [x] T3.5 Add `skills/codebase-creation/SKILL.md` scaffolding skill
 - [x] T4. Graphify stage with tests
-  - [x] T4.1 Add `scripts/fetch-deps.sh`: clones/pulls Graphify-Labs/graphify and every skill source into gitignored `.deps/`, syncs used skills into the crew store, installs the graphify CLI (`graphifyy`)
+  - [x] T4.1 Add `scripts/fetch-deps.sh`: clones/pulls Graphify-Labs/graphify and every external skill source into gitignored `.deps/`, syncs repo-authored and external skills into the crew store, installs the graphify CLI (`graphifyy`)
   - [x] T4.2 Implement `scripts/graphify_runner.py` (locates the CLI, runs `update <root> --force`, returns graph.json path) — unit tests: `tests/unit/test_graphify_runner.py`
   - [x] T4.3 Integration test building a fixture tree's graph: `tests/integration/test_graphify_build.py` — command: `python3 -m pytest` from the repo root
 - [x] T5. Review gates on this spec
@@ -23,6 +23,17 @@
   - [x] T5.2 Apply `asd-ste100` lens to artifact wording and record the pass
   - [x] T5.3 Apply `grill-with-docs` lenses (grilling questions + domain model) and fold answers in
   - [x] T5.4 Apply `sr-engineer` review from `agents/sr-engineer.json`; record comments in design `## Review log`
+  - [x] T5.5 Apply the 2026-12-21 workflow contract review and record it in the design `## Review log`
 - [ ] T6. Later phase: runtime review by separate spawned agents (sr-engineer, grill pass)
 - [ ] T7. Later phase: wire AWS Agent Toolkit MCP context into the crew per `docs/aws-context.md`
 - [ ] T8. Later phase: use superbuilder to spec and scaffold its first external project end to end
+- [x] T9. Workflow contract hardening
+  - [x] T9.1 Add shared task intake with existing-codebase and knowledge-base questions before bug/development classification
+  - [x] T9.2 Move graphify and root-cause analysis before `bugfix.md` in the bugfix skill and mermaid diagram
+  - [x] T9.3 Require `spec-writer` for every spec artifact and add its bugfix mode
+  - [x] T9.4 Add PR-only delivery and one-squashed-commit-per-PR rules to AGENTS.md, the agent and both skills
+  - [x] T9.5 Add durable `learn_add` memory rules and allow the tool in the agent definition
+  - [x] T9.6 Extend `tests/test_agent_definition.sh` and the bugfix template to check the new contract; run `bash tests/test_agent_definition.sh` and `python3 -m pytest`
+  - [x] T9.7 Add the fresh-clone rule for every new task and PR, even with a local codebase; record it in ADR-0009 and extend the contract checks
+  - [x] T9.8 Fix missing bugfix workflow: install repo-authored skills with `fetch-deps.sh --repo-skills-only`, load skills by key with `skill_search`, and verify `dev-bugfix-workflow` loads outside the repo
+  - [x] T9.9 Split spec-writer from the workflow: spec-writer writes artifacts only, and `dev-bugfix-workflow` runs both development and bug fixes through one bifurcation

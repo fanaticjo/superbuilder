@@ -1,9 +1,26 @@
 # Glossary — superbuilder
 
-- **spec artifact**: one of `requirements.md`, `design.md`, `tasks.md` under
-  `.kiro/specs/<spec-name>/`; the contract between pipeline stages.
-- **tradeoff entry**: one row of a design's `## Tradeoffs` table: choice,
-  alternatives considered, reason it wins here.
+- **fresh clone**: a new clone of the target codebase made for each new task or
+  PR, even when the codebase already exists locally. Record its path and use it
+  for that task or PR and its revisions; do not reuse an old checkout.
+- **task intake**: the first stage of every request. The agent asks for the
+  task, an existing codebase path, and any knowledge base or reference
+  documents, then records the answers before classification.
+- **development task**: work to add, build, create, implement or improve
+  behavior. The agent loads `dev-bugfix-workflow` for this work; `spec-writer`
+  writes the requirements, design and tasks.
+- **bug fix**: work to restore expected behavior after a defect. The agent
+  loads `dev-bugfix-workflow` for this work; `spec-writer` writes `bugfix.md`.
+- **spec-writer**: the artifact-only skill. It writes requirements, design,
+  tasks and bugfix specs. It does not research, graphify, review, approve,
+  implement or test.
+- **dev-bugfix-workflow**: the complete workflow for development tasks and bug
+  fixes. It shares context, research, graph, review, approval, implementation,
+  post-implementation passes and PR delivery. The bifurcation contains only
+  bug reproduction/root cause, the spec type and the test types.
+- **spec artifact**: one of `requirements.md`, `design.md`, `tasks.md` or
+  `bugfix.md` under `.kiro/specs/<spec-name>/`; the contract between pipeline
+  stages. Every spec artifact is written through `spec-writer`.
 - **research pass**: fact-finding before spec writing; sources are recorded in
   the spec session, not left implicit.
 - **follow-up question**: a question asked only when its answer materially
@@ -12,15 +29,21 @@
   console script by `scripts/fetch-deps.sh` (source clone in `.deps/graphify`)
   and driven by `scripts/graphify_runner.py`; it turns a codebase into a
   queryable graph (`graphify-out/graph.json`) with tree-sitter parsing and
-  EXTRACTED/INFERRED edge tags.
+  EXTRACTED/INFERRED edge tags. Bugfixes build this graph before `bugfix.md`.
 - **fetch-deps**: `scripts/fetch-deps.sh`, the single maintenance path for
-  external sources: clone once into gitignored `.deps/`, refresh with
-  `git pull --ff-only`, sync used skills into the crew skills store.
+  external sources and repo-authored skills: clone external sources once into
+  gitignored `.deps/`, refresh with `git pull --ff-only`, sync repo-authored and
+  external skills into the crew skills store.
 - **review gate**: a lens the spec passes before approval: `grill-with-docs`,
   `sr-engineer`, `ponytail`, `asd-ste100`.
 - **codebase-creation**: scaffolding a new codebase from approved tasks using
   `skills/codebase-creation/SKILL.md`.
 - **sr-engineer**: the senior-engineer reviewer defined in
   `agents/sr-engineer.json`.
-- **AWS context**: `docs/aws-context.md`, the Agent Toolkit for AWS MCP servers
-  and skills plus AWS prescriptive-guidance links.
+- **pull request (PR)**: the only delivery path to a protected mainline branch.
+  A PR comes from a feature branch and keeps one squashed commit after review
+  revisions.
+- **durable lesson**: a user correction, preference or important reusable
+  lesson saved with `learn_add`. Secrets and one-off task details are excluded.
+- **AWS context**: `docs/aws-context.md`, the AWS Agent Toolkit for AWS MCP
+  servers and skills plus AWS prescriptive-guidance links.

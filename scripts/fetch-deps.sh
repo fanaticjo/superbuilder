@@ -1,13 +1,13 @@
 #!/bin/sh
-# Fetch and refresh every external dependency superbuilder uses.
+# Fetch and refresh every dependency superbuilder uses.
 #
 # Maintenance model: each external repo is cloned once under .deps/ and updated
-# with `git pull --ff-only`. Skills are synced from those clones into the
-# KiroCrew skills store, so a re-run refreshes installed skills without anyone
-# hand-copying folders. The graphify engine is installed as the `graphify`
-# console script (PyPI package `graphifyy`).
+# with `git pull --ff-only`. External skills and the repo-authored pipeline
+# skills are synced into the KiroCrew skills store, so a re-run refreshes
+# installed skills without anyone hand-copying folders. The graphify engine is
+# installed as the `graphify` console script (PyPI package `graphifyy`).
 #
-# Usage: sh scripts/fetch-deps.sh [--skills-only]
+# Usage: sh scripts/fetch-deps.sh [--skills-only|--repo-skills-only]
 
 set -eu
 
@@ -49,6 +49,19 @@ sync_skill() {
   cp -R "$s_src" "$SKILLS_STORE/$s_name"
 }
 
+sync_repo_skills() {
+  echo "== sync repo-authored skills into $SKILLS_STORE"
+  for s_name in spec-writer dev-bugfix-workflow codebase-creation; do
+    sync_skill "$ROOT/skills/$s_name"
+  done
+}
+
+if [ "$MODE" = "--repo-skills-only" ]; then
+  sync_repo_skills
+  echo "done (repo skills only)"
+  exit 0
+fi
+
 echo "== fetch external repos into $DEPS"
 echo "$REPOS" | while IFS='|' read -r url dir skills; do
   [ -n "$url" ] || continue
@@ -72,6 +85,8 @@ echo "$ROOT_SKILLS" | while IFS='|' read -r rdir rkey; do
   rm -rf "$SKILLS_STORE/$rkey"
   cp -R "$DEPS/$rdir" "$SKILLS_STORE/$rkey"
 done
+
+sync_repo_skills
 
 if [ "$MODE" = "--skills-only" ]; then
   echo "done (skills only)"
