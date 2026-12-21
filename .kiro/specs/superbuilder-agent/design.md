@@ -11,7 +11,12 @@ repository, so the owner and collaborators share one context.
 
 ## 2. Pipeline (state machine)
 
-**Feature spec pipeline:**
+The superbuilder agent first determines whether the work is a bug fix or a new
+feature by reading the user's request (bug signals: fix, bug, broken, crashes;
+feature signals: add, build, create, new). If unclear, it asks. Then it loads
+the appropriate skill.
+
+### Feature spec pipeline (spec-writer skill):
 ```
 idea/codebase
   -> research (kirocrew-research agent or local/web research; sources recorded)
@@ -26,11 +31,11 @@ idea/codebase
   -> ponytail + thermo-nuclear code-quality passes
 ```
 
-**Bugfix pipeline (separate skill: dev-bugfix-workflow):**
+### Bugfix pipeline (dev-bugfix-workflow skill):
 ```
-reproduce defect
+reproduce defect (run code, capture error; ask for context if cannot reproduce, max 3 attempts)
   -> write bugfix.md from template (current/expected/unchanged behavior, constraints)
-  -> graphify (find root cause via code graph)
+  -> graphify (find root cause via code graph, when codebase exists)
   -> root cause analysis (cite graph)
   -> implement fix (smallest change)
   -> 3 test types (reproduction, fix validation, regression)
@@ -40,6 +45,10 @@ reproduce defect
   -> document (commit hash, blast radius, follow-up)
 ```
 
+**Note:** The bugfix workflow may invoke spec-writer during the "write bugfix.md"
+stage if the bug requires a full spec (requirements/design/tasks) rather than
+just bugfix.md.
+
 Markdown artifacts are the contract between stages; each stage reads and writes
 files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 `agents/`, `scripts/`, `docs/`, `tests/`.
@@ -48,10 +57,10 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 | Component | Responsibility |
 |---|---|
 | `templates/*.tpl` | the fixed artifact shape: requirements (EARS), design (with `## Tradeoffs`), tasks, bugfix (defect, fix, unchanged behavior) |
-| `skills/spec-writer/SKILL.md` | feature spec pipeline instructions — research, graphify, write requirements/design/tasks, review gates, implement |
-| `skills/dev-bugfix-workflow/SKILL.md` | bugfix pipeline instructions — reproduce, write bugfix.md, root cause via graph, fix with 3 test types, review gates |
+| `skills/spec-writer/SKILL.md` | Feature spec pipeline instructions: research, graphify, write requirements/design/tasks, review gates, implement. 8 stages. |
+| `skills/dev-bugfix-workflow/SKILL.md` | Bugfix pipeline instructions: reproduce defect, write bugfix.md, find root cause via graph, implement fix with 3 test types (reproduction, fix validation, regression), run review gates, document blast radius. 10 stages. May invoke spec-writer if the bug needs a full spec. |
 | `skills/codebase-creation/SKILL.md` | scaffolding rules for new codebases created from approved tasks |
-| `agents/superbuilder.json` | main agent definition that loads spec-writer or dev-bugfix-workflow |
+| `agents/superbuilder.json` | main agent definition: determines bug vs feature by reading user's words, then loads dev-bugfix-workflow or spec-writer |
 | `agents/sr-engineer.json` | senior-engineer reviewer agent definition for the review gate |
 | `scripts/graphify_runner.py` | thin runner: locates and invokes the graphify CLI (`graphify update <root> --force`) and returns the graph.json path |
 | `.deps/` (gitignored) | clones of every external source named in `scripts/fetch-deps.sh`: graphify, the ponytail suite, the thermo-nuclear skills, the Matt Pocock skills used here, asd-ste100, and the AWS Agent Toolkit context |
@@ -92,7 +101,7 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 | T4 | Review gates run as skill lenses inside one session in the MVP; `agents/sr-engineer.json` ships for later separate spawning | spawning three isolated reviewer agents now; no automated gates, human review only | keeps MVP single-process; same review questions apply; spawning is additive later; no-gates alternative rejected because it removes the simpler-design check and the multi-lens coverage that caught missing alternatives in this spec's own design |
 | T5 | AWS stays documented context plus a later wiring task (T-below) | wire `aws-core` MCP into the crew now | no AWS work is in the MVP path; context doc keeps the integration one task away |
 | T6 | One spec for the agent itself; per-project specs later | mega-spec covering future phases | one spec per feature, per Kiro best practice; keeps review focused |
-| T7 | Separate bugfix workflow skill (dev-bugfix-workflow) | bugfix steps embedded in spec-writer skill | bugfix has its own 10-stage process (reproduce, root cause, 3 test types, blast radius); keeping it in spec-writer would mix two workflows; separate skill lets users load only what they need |
+| T7 | Separate bugfix workflow skill (dev-bugfix-workflow) | bugfix steps embedded in spec-writer skill | bugfix has its own 10-stage process (reproduce with retry limit, root cause, 3 test types, blast radius documentation); keeping it in spec-writer would mix two workflows; agent routes to the appropriate skill by reading user's words for bug vs feature signals |
 
 Simpler-design check (thermo-nuclear style, applied at design time): no layer,
 queue or abstraction exists in this design that the pipeline does not already
@@ -138,3 +147,19 @@ one fetch script for external sources.
   "no automated gates, human review only" with rejection reason; (8) docs/adr/0002:
   prepended status "superseded by ADR-0003 before implementation; retained for
   commit trail". Verdict: APPROVE.
+- Four-lens review (ponytail, grill-me, thermo-nuclear, asd-ste100), 2026-12-20:
+  21 findings applied — routing mechanism added (ADR-0005): agent reads user's
+  words for bug vs feature signals, asks if unclear, then loads dev-bugfix-workflow
+  or spec-writer; US-2 rewritten with routing logic and agent as subject (not
+  "the system"); US-3 clarified agent determines work type; design § 2 added
+  routing explanation, max 3 reproduce attempts, note that bugfix may invoke
+  spec-writer; design § 3 components table expanded with stage counts (8 for
+  features, 10 for bugs), routing description, and "may invoke spec-writer" note;
+  design § 7 T7 rewritten to explain agent routes by reading words (not "users
+  load only what they need"); bugfix skill mermaid diagram fixed with escape
+  condition (CannotReproduce after 3 attempts); bugfix skill stage 1 added max 3
+  attempts rule; bugfix skill added "when bugfix needs spec-writer" section;
+  spec-writer skill removed confusing "for bugs use..." instruction (agent routes
+  before loading); tasks.md T3.1-T3.4 rewritten as sentences (not parenthetical
+  lists); agents/superbuilder.json prompt rewritten with routing logic as first
+  section. Verdict after fixes: APPROVE.

@@ -9,10 +9,10 @@
   - [x] T2.2 Add `docs/adr/0001`, `docs/adr/0002` backing tradeoffs T1 and T3
   - [x] T2.3 Add `docs/aws-context.md` (Agent Toolkit MCP + prescriptive guidance)
 - [x] T3. Agent and skills content
-  - [x] T3.1 Add `agents/superbuilder.json` main agent definition
+  - [x] T3.1 Add `agents/superbuilder.json` main agent definition: determines bug vs feature by reading user's words, then loads the appropriate skill
   - [x] T3.2 Add `agents/sr-engineer.json` reviewer definition
-  - [x] T3.3 Add `skills/spec-writer/SKILL.md` feature spec pipeline skill (research, graphify, requirements/design/tasks, review gates, implement)
-  - [x] T3.4 Add `skills/dev-bugfix-workflow/SKILL.md` bugfix pipeline skill (reproduce, bugfix.md, root cause, 3 test types, review gates) with mermaid flow diagram
+  - [x] T3.3 Add `skills/spec-writer/SKILL.md` feature spec pipeline skill: research, graphify, write requirements/design/tasks, run review gates, implement (8 stages)
+  - [x] T3.4 Add `skills/dev-bugfix-workflow/SKILL.md` bugfix pipeline skill: reproduce defect (max 3 attempts), write bugfix.md, find root cause via graph, implement fix with 3 test types (reproduction/fix validation/regression), run review gates, document blast radius (10 stages). Includes mermaid flow diagram. May invoke spec-writer for complex bugs.
   - [x] T3.5 Add `skills/codebase-creation/SKILL.md` scaffolding skill
 - [x] T4. Graphify stage with tests
   - [x] T4.1 Add `scripts/fetch-deps.sh`: clones/pulls Graphify-Labs/graphify and every skill source into gitignored `.deps/`, syncs used skills into the crew store, installs the graphify CLI (`graphifyy`)

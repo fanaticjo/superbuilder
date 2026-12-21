@@ -15,8 +15,11 @@ Work from the project root. Every artifact stays inside the repo.
 flowchart TD
     Start([Bug reported]) --> Reproduce[1. Reproduce defect<br/>Run code, capture error]
     Reproduce --> CanReproduce{Can reproduce?}
-    CanReproduce -->|No| AskContext[Ask for more context<br/>version, platform, data]
+    CanReproduce -->|No| CheckAttempts{Attempts < 3?}
+    CheckAttempts -->|Yes| AskContext[Ask for more context<br/>version, platform, data<br/>increment attempt count]
     AskContext --> Reproduce
+    CheckAttempts -->|No| CannotReproduce[Cannot reproduce after 3 attempts<br/>Report to user, end]
+    CannotReproduce --> End
     CanReproduce -->|Yes| WriteBugfix[2. Write bugfix.md<br/>from template]
     
     WriteBugfix --> HasCodebase{Codebase exists?}
@@ -54,13 +57,16 @@ flowchart TD
     style PostFix fill:#e1ffe1
     style Document fill:#e1ffe1
     style End fill:#e1f5ff
+    style CannotReproduce fill:#ffe1e1
 ```
 
 ## Stages, in order
 
 1. **Reproduce the defect.** Run the code, trigger the bug, capture the error
    output or wrong behavior. Record exact steps, inputs, environment. If you
-   cannot reproduce it, ask for more context (version, platform, data).
+   cannot reproduce it, ask for more context (version, platform, data). **Max 3
+   attempts:** if still cannot reproduce after 3 context requests, report to the
+   user that the bug cannot be reproduced and end the workflow.
 
 2. **Write bugfix spec.** Copy `templates/bugfix.md.tpl` into
    `.kiro/specs/<bug-name>/bugfix.md` and fill it with:
@@ -118,6 +124,13 @@ flowchart TD
     - Which tests prove it
     - Blast radius (what files changed, what else depends on them)
     - Any follow-up work deferred (tech debt, hardening, monitoring)
+
+## When bugfix needs spec-writer
+
+If the bug is complex (affects multiple modules, requires design decisions, or
+changes public API), invoke the spec-writer skill to write a full
+requirements/design/tasks spec instead of just bugfix.md. The dev-bugfix-workflow
+skill becomes the router, and spec-writer handles the spec artifacts.
 
 ## When to skip the full pipeline
 
