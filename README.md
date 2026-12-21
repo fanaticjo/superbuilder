@@ -18,6 +18,7 @@ Everything superbuilder needs lives in this repository.
 | `skills/example-skill/`, `skills/kiro-spec-best-practices/` | starter skill shape; distilled Kiro spec best practices |
 | `agents/superbuilder.json` | main agent definition: fresh clone per task/PR, task intake, bug/development routing, spec-writer rule, PR delivery and durable memory |
 | `agents/sr-engineer.json` | senior-engineer reviewer agent definition used by the review gate |
+| `scripts/install.sh` | one-command installer: fetches dependencies, syncs skills, installs the agent definition with backup and `KIRO_AGENTS_DIR` override |
 | `scripts/fetch-deps.sh` | clones or pulls every external source into gitignored `.deps/`, syncs repo-authored and external skills into the crew store, installs the graphify CLI |
 | `scripts/graphify_runner.py` | thin runner over the installed graphify engine |
 | `.deps/` (gitignored) | external clones: graphify, ponytail suite, thermo-nuclear skills, Matt Pocock skills used here, AWS Agent Toolkit |
@@ -45,10 +46,11 @@ fresh clone (even when a local codebase exists)
 ## Commands
 
 ```zsh
-sh scripts/fetch-deps.sh             # clone or pull external sources; sync repo and external skills; install graphify CLI
-python3 scripts/graphify_runner.py . # build graphify-out/ for this repo
-python3 -m pytest                    # unit + integration tests
-bash tests/test_agent_definition.sh  # agent and workflow contract checks
+sh scripts/install.sh                    # install dependencies, skills and the agent
+sh scripts/fetch-deps.sh                 # refresh dependencies and skills only
+python3 scripts/graphify_runner.py .     # build graphify-out/ for this repo
+python3 -m pytest                        # unit + integration tests
+bash tests/test_agent_definition.sh      # agent and workflow contract checks
 ```
 
 ## Working rules
@@ -80,9 +82,7 @@ context clone. Re-run it to refresh; upstream commits are the changelog.
 ```bash
 git clone https://github.com/fanaticjo/superbuilder.git
 cd superbuilder
-sh scripts/fetch-deps.sh
-mkdir -p ~/.kiro/agents
-cp agents/superbuilder.json ~/.kiro/agents/superbuilder.json
+sh scripts/install.sh
 kiro-cli chat --agent superbuilder
 ```
 

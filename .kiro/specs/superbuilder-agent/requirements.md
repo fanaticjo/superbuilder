@@ -149,6 +149,11 @@ whole onboarding.
 - WHEN the agent runs outside the superbuilder repository THEN it SHALL load
   skills by key with `skill_search` and SHALL NOT assume that
   `skills/<skill-key>/SKILL.md` exists in the user's project.
+- WHEN the agent is installed in Kiro Crew THEN its `resources` SHALL include
+  `skill://` mappings for the skills its workflow names, including
+  `dev-bugfix-workflow`, `spec-writer`, `codebase-creation`, `research`,
+  `grill-with-docs`, `ponytail`, `asd-ste100` and
+  `thermo-nuclear-code-quality-review`, so a custom agent can see them.
 - WHEN a required skill is missing THEN the agent SHALL run
   `sh scripts/fetch-deps.sh --repo-skills-only` from the superbuilder repo, or
   tell the user to run it, then retry `skill_search`.
@@ -162,6 +167,17 @@ whole onboarding.
   the spec artifact type, and the test types.
 - `spec-writer` SHALL remain artifact-only; `dev-bugfix-workflow` SHALL own the
   process.
+
+### US-15 One-command install
+- WHEN a user runs `sh scripts/install.sh` THEN it SHALL install external
+  dependencies, repo-authored skills, the graphify CLI and the superbuilder
+  agent definition.
+- WHEN the agent destination already contains a different `superbuilder.json`
+  THEN the installer SHALL back it up before replacing it.
+- WHEN the agent destination is not writable THEN the installer SHALL fail with
+  a clear message and SHALL support `KIRO_AGENTS_DIR` as an override.
+- WHEN `KIROCREW_SKILLS` is set THEN the installer SHALL pass it to
+  `fetch-deps.sh` for the skills destination.
 
 ## 2. Out of scope (non-goals)
 - No hosted service, UI or packaging pipeline in the MVP.

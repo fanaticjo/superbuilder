@@ -67,6 +67,7 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 | `agents/sr-engineer.json` | senior-engineer reviewer agent definition for the review gate |
 | `scripts/graphify_runner.py` | thin runner: locates and invokes the graphify CLI (`graphify update <root> --force`) and returns the graph.json path |
 | `.deps/` (gitignored) | clones of every external source named in `scripts/fetch-deps.sh`: graphify, the ponytail suite, the thermo-nuclear skills, the Matt Pocock skills used here, asd-ste100, and the AWS Agent Toolkit context |
+| `scripts/install.sh` | one-command installer: runs `fetch-deps.sh`, installs the agent definition into `~/.kiro/agents/` (or `KIRO_AGENTS_DIR`), and backs up a different existing agent file |
 | `scripts/fetch-deps.sh` | one command that clones or `git pull`s every external source into gitignored `.deps/`, syncs repo-authored pipeline skills (`spec-writer`, `dev-bugfix-workflow`, `codebase-creation`) and external skills into the crew skills store, and installs the graphify CLI (PyPI `graphifyy`) |
 | `docs/aws-context.md` | AWS Agent Toolkit MCP context and prescriptive-guidance links |
 | `docs/adr/` | decision records backing the design's tradeoff entries |
@@ -74,9 +75,11 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 | `tests/` | unit and integration coverage for `graphify_runner.py`; contract checks for agent intake, skill routing, PR and memory rules |
 
 ## 4. Data flow
-1. `fetch-deps.sh` installs repo-authored pipeline skills into the crew skills
-   store. The agent loads them by key with `skill_search`, not by assuming a
-   repo-relative path exists in the user's project.
+1. `scripts/install.sh` runs `fetch-deps.sh`, installs the repo-authored
+   pipeline skills into the crew skills store, and copies the agent definition
+   into `~/.kiro/agents/` (or `KIRO_AGENTS_DIR`). The agent loads skills by key
+   with `skill_search`, not by assuming a repo-relative path exists in the
+   user's project.
 2. A new task or PR starts with a fresh clone of the target codebase, even
    when a local copy exists. The agent records the source path and clone path.
    Task intake then records the task, codebase path and knowledge-base paths.
@@ -115,7 +118,8 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
   task intake, codebase and knowledge-base questions, installed-skill loading,
   repo-authored skill installation, the single workflow bifurcation,
   artifact-only spec-writer, PR rules, squash-on-revision and `learn_add`
-  access.
+  access. It also runs `install.sh` against an isolated agent/skills directory
+  and verifies the agent and skills land there.
 - Functional use case: spec-write pipeline exercised on this very repo — its own
   spec and organization are the acceptance artifact.
 
@@ -134,8 +138,9 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 | T10 | Feature branch, PR, and one squashed commit per PR | direct pushes to mainline; leave every review revision as a separate commit | protects mainline and leaves one reviewable change; force-with-lease only updates our feature branch (ADR-0007) |
 | T11 | Save durable lessons with `learn_add`, plus project decisions in specs/ADRs | rely on chat history; store everything in memory | memory carries user corrections across sessions while the repo keeps project decisions reviewable; one-off details and secrets stay out (ADR-0008) |
 | T12 | Fresh clone for every new task and PR, even with a local codebase | reuse the existing local checkout; clone only when no local copy exists | a fresh clone removes stale branches, uncommitted state and hidden local changes; it also prevents the merge conflicts that a reused checkout can carry (ADR-0009) |
-| T13 | Install repo-authored pipeline skills into the crew store and load them by key with `skill_search` | rely only on repo-relative `skills/<skill-key>/SKILL.md` paths | the agent works from user projects, not only the superbuilder repo; `fetch-deps.sh` owns the sync, with a repo-path fallback only inside the superbuilder repo |
+| T13 | Install repo-authored pipeline skills into the crew store, map them with `skill://` resources, and load them by key with `skill_search` | rely only on repo-relative `skills/<skill-key>/SKILL.md` paths or no skill mapping | Kiro Crew gives a custom agent no skills by default; the mappings make the workflow skills visible, and `fetch-deps.sh` owns the sync |
 | T14 | One workflow with one bifurcation | separate development and bug workflows; spec-writer runs the development pipeline | development and bug work share research, graph, review, approval, implementation passes and delivery; only reproduction/root cause, spec type and test types differ (ADR-0010) |
+| T15 | One `scripts/install.sh` wraps `fetch-deps.sh` and installs the agent definition | separate manual dependency steps and agent copy; a bespoke installer per harness | one command sets up dependencies, skills and the agent; `KIRO_AGENTS_DIR` supports project-local installs and a backup protects an existing agent file (ADR-0011) |
 
 Simpler-design check (thermo-nuclear style, applied at design time): shared
 intake and one spec-writer remove duplicated rules instead of adding a new
@@ -216,6 +221,11 @@ needed.
   `dev-bugfix-workflow` and `codebase-creation`, and changed the agent prompt to
   load installed skills by key with `skill_search`. Verified the skill loads by
   key. Verdict: APPROVE.
+- One-command install (ADR-0011), 2026-12-21: added `scripts/install.sh` to run
+  `fetch-deps.sh` and install `agents/superbuilder.json` into
+  `~/.kiro/agents/` or `KIRO_AGENTS_DIR`. Existing agent files are backed up
+  before replacement. The installer is tested in an isolated directory.
+  Verdict: APPROVE.
 - Workflow bifurcation clarification, 2026-12-21: user steering applied —
   `dev-bugfix-workflow` now runs both development tasks and bug fixes through
   one workflow. `spec-writer` only writes artifacts. Shared stages are context,
@@ -223,3 +233,12 @@ needed.
   and PR. The bifurcation contains only bug reproduction/root cause, spec type
   and test types. Updated AGENTS.md, the agent definition, both skills, specs,
   guides and contract tests. Verdict: APPROVE.
+- Kiro Crew skill-scope fix, 2026-12-21: a custom agent with no `skill://`
+  mappings sees no skills on Kiro Crew, which explained the missing bugfix
+  workflow. Added mappings for dev-bugfix-workflow, spec-writer,
+  codebase-creation, research, grill-with-docs, grill-me, grilling,
+  domain-modeling, ponytail, asd-ste100 and thermo-nuclear-code-quality-review.
+  Verified all 11 mappings resolve and `agent_skill_globs` returns 11 entries.
+  Installed the agent into the workspace `.kiro/agents/` for a live test;
+  headless chat was blocked by the nested sandbox, so the scope check used
+  Kiro Crew's own resolver. Verdict: APPROVE.

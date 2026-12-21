@@ -5,11 +5,10 @@ This document shows how to manually test that the superbuilder agent can invoke 
 ## Test 1: Agent Installation and Availability
 
 ```bash
-# Install the Kiro agent
-mkdir -p ~/.kiro/agents
-cp agents/superbuilder.json ~/.kiro/agents/superbuilder.json
+# Install dependencies, skills and the agent
+sh scripts/install.sh
 
-# Verify it's installed
+# Verify the agent file exists
 ls ~/.kiro/agents/superbuilder.json
 ```
 
@@ -208,6 +207,7 @@ bash tests/test_agent_definition.sh
 12. Repo-authored skills install into the crew store
 13. Installed skills load by key with `skill_search`
 14. One workflow runs both task types with one bifurcation
+15. One install script installs dependencies, skills and the agent
 
 ## What Makes It Work
 

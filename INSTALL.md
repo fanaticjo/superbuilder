@@ -7,14 +7,10 @@
 git clone https://github.com/fanaticjo/superbuilder.git
 cd superbuilder
 
-# 2. Fetch dependencies (external skills + graphify engine)
-sh scripts/fetch-deps.sh
+# 2. Install dependencies, skills and the agent
+sh scripts/install.sh
 
-# 3. Install the Kiro agent (copy the definition into Kiro's agent directory)
-mkdir -p ~/.kiro/agents
-cp agents/superbuilder.json ~/.kiro/agents/superbuilder.json
-
-# 4. Start a chat with the superbuilder agent
+# 3. Start a chat with the superbuilder agent
 kiro-cli chat --agent superbuilder
 ```
 
@@ -27,37 +23,39 @@ kiro-cli chat --agent superbuilder
 git clone https://github.com/fanaticjo/superbuilder.git
 cd superbuilder
 
-# Fetch all external dependencies
-sh scripts/fetch-deps.sh
+# Install dependencies, repo-authored skills and the agent definition
+sh scripts/install.sh
 ```
 
-The fetch script:
+The install script:
 - Clones external skill repositories into `.deps/` (gitignored)
 - Syncs repo-authored skills (`spec-writer`, `dev-bugfix-workflow`,
   `codebase-creation`) into `~/.kiro/crew/skills/`
 - Syncs external skills into the same store
 - Installs the graphify CLI (`graphifyy` package)
+- Installs `agents/superbuilder.json` into `~/.kiro/agents/`
+- Backs up an existing agent file before replacing it
 
-### 2. Install the Agent in Kiro
-
-Copy the agent definition into Kiro's global agent directory:
+Set `KIRO_AGENTS_DIR` to install the agent somewhere else, or `KIROCREW_SKILLS`
+to change the skills directory. Use `--repo-skills-only` to skip external
+clones and the graphify install:
 
 ```bash
-mkdir -p ~/.kiro/agents
-cp agents/superbuilder.json ~/.kiro/agents/superbuilder.json
+sh scripts/install.sh --repo-skills-only
 ```
 
-For a project-local install, copy it to `.kiro/agents/superbuilder.json` inside
-the project instead.
-
-If your operating system blocks the copy, import `agents/superbuilder.json`
-through Kiro's agent UI instead.
-
-### 3. Verify Installation
+For a project-local agent, run:
 
 ```bash
-# List agents
-kirocrew agent list
+KIRO_AGENTS_DIR="$PWD/.kiro/agents" sh scripts/install.sh --repo-skills-only
+```
+
+### 2. Verify Installation
+
+```bash
+# Check the agent file and Kiro's agent list
+ls ~/.kiro/agents/superbuilder.json
+kiro-cli agent list
 
 # Check skills are installed
 ls ~/.kiro/crew/skills/ | grep -E "spec-writer|dev-bugfix-workflow|codebase-creation|ponytail|thermo"
@@ -134,9 +132,9 @@ The agent will:
 # Implement from an existing spec
 "Implement the tasks in .kiro/specs/auth-feature/"
 
-# Update dependencies
+# Update dependencies, skills and the agent
 cd ~/superbuilder
-sh scripts/fetch-deps.sh
+sh scripts/install.sh
 ```
 
 ## Updating Superbuilder
@@ -144,7 +142,7 @@ sh scripts/fetch-deps.sh
 ```bash
 cd ~/superbuilder
 git pull origin main
-sh scripts/fetch-deps.sh  # refresh external skills
+sh scripts/install.sh  # refresh dependencies, skills and the agent
 ```
 
 ## For Collaborators
@@ -152,10 +150,8 @@ sh scripts/fetch-deps.sh  # refresh external skills
 Everyone on the team:
 
 1. Clones the same `superbuilder` repo
-2. Runs `sh scripts/fetch-deps.sh` once
-3. Installs the agent: copy `agents/superbuilder.json` to
-   `~/.kiro/agents/superbuilder.json`
-4. Uses the same templates, skills, and pipeline
+2. Runs `sh scripts/install.sh` once
+3. Uses the same templates, skills, and pipeline
 
 The repo is the shared context — same templates, same review gates, same workflow.
 
@@ -187,12 +183,13 @@ cd ~/superbuilder && sh scripts/fetch-deps.sh
 
 **Permission denied on `~/.kiro/agents/`:**
 
-Copy the file from a terminal outside the Kiro Crew sandbox, or import
-`agents/superbuilder.json` through Kiro's agent UI:
+Install the agent into a writable directory and point Kiro at it:
 
 ```bash
-cp ~/superbuilder/agents/superbuilder.json ~/.kiro/agents/superbuilder.json
+KIRO_AGENTS_DIR="$PWD/.kiro/agents" sh scripts/install.sh --repo-skills-only
 ```
+
+Or run the installer from a terminal outside the Kiro Crew sandbox.
 
 ## Next Steps
 
