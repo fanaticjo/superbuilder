@@ -1,0 +1,90 @@
+---
+name: design-quality-review
+description: Review a design or code diff for refactoring smells, design-pattern fit, class responsibility, duplicated contracts and canonical platform abstractions. Use for "design review", "refactoring review", "design patterns", "clean up this design", "best practices", and before approving any non-trivial design or implementation.
+triggers: design review, refactoring review, design patterns, refactoring, clean up this design, best practices, class design, code structure
+inject_on_trigger: false
+---
+
+# Design-quality review
+
+Review the design, not only the diff's local style. Find concrete structural
+problems and the smallest refactoring that removes their cause. A pattern is a
+tool, not a target.
+
+## Scope
+
+- **Spec gate:** read requirements, design and the existing code or platform
+  choices. Check every significant design choice before approval.
+- **Post-implementation:** read the full diff, surrounding classes, callers,
+  tests and API models. Do not report only line-level issues.
+- Trace each contract end to end: source model, API shape, service, persistence
+  and client. Report findings with `file:line`.
+- Use the project's canonical library before accepting hand-rolled machinery.
+
+## Required checks
+
+1. **Single source of truth.** Flag duplicate request/response models, parallel
+   schemas and mappings that must change together. Name the canonical source.
+2. **Class responsibility.** Flag classes that own unrelated configuration,
+   orchestration, mapping or persistence. Prefer cohesive classes and direct
+   dependencies over nested or pass-through wrappers.
+3. **Refactoring smells.** Check long methods, large classes, duplicate code,
+   long parameter lists, primitive obsession, data clumps, feature envy,
+   divergent change, shotgun surgery and speculative generality.
+4. **Pattern fit.** Match a force to a pattern before naming one:
+   - repeated policy or algorithm conditionals: Strategy
+   - behavior that changes by lifecycle state: State
+   - tree operations: Composite or a small tree value
+   - an incompatible external API: Adapter
+   - genuinely complex construction: Factory or Builder
+   Reject a pattern that adds more indirection than it removes.
+5. **Refactoring move.** Name the smallest applicable move: Extract Method,
+   Extract Class, Move Method, Decompose Conditional, Introduce Parameter
+   Object, Replace Conditional with Polymorphism, or Replace Magic Number
+   with Symbolic Constant.
+6. **Collections and limits.** Check caller-controlled pagination, page-token
+   tests, bounded reads and named constants for prefixes, indexes, headers,
+   limits and status values.
+7. **Atomicity.** Trace related writes and check-then-act sequences. Identify
+   the invariant, the concurrent actors and the conditional write, aggregate
+   counter or transaction that protects it.
+8. **Public contracts.** Require a one-line contract comment for each new
+   public method unless its signature is already complete. Record parameters,
+   return values, errors and side effects when they are not obvious.
+9. **Tests.** Require a test that fails when each reported design rule breaks.
+   Cross-component mappings, pagination and concurrency need integration
+   tests, not only unit tests with mocks.
+
+## Java and AWS checks
+
+- Compare handwritten DTOs with Smithy or other contract models. Keep one
+  source of truth or document why a separate boundary type is necessary.
+- Give each cohesive `@ConfigurationProperties` prefix its own class.
+- Prefer the DynamoDB Enhanced Client for typed item mapping. Justify any
+  low-level `AttributeValue` mapping with a concrete limitation.
+- Check that every list operation follows the API pagination contract.
+- Check multi-item invariants for transactions or another atomic mechanism.
+- Check new public methods for contract comments and magic values for named
+  constants.
+
+## Evidence and output
+
+Use [refactoring.guru smells](https://refactoring.guru/refactoring/smells),
+[techniques](https://refactoring.guru/refactoring/techniques) and
+[patterns](https://refactoring.guru/design-patterns) as references. Cite the
+platform's primary documentation for platform choices.
+
+For every finding give:
+
+- `file:line`, severity and the concrete change or failure scenario
+- the smell, force or broken invariant
+- the smallest refactoring or pattern that removes it
+- the test that proves the result
+- the reference used
+
+Treat duplicated contracts, mixed responsibilities, bypassed canonical
+platform APIs, unbounded list reads and unprotected multi-write invariants as
+approval blockers. Do not pad the report with style-only findings.
+
+End with `Verdict: APPROVE` or `Verdict: CHANGES` and one line naming what was
+not checked.

@@ -51,7 +51,7 @@ sync_skill() {
 
 sync_repo_skills() {
   echo "== sync repo-authored skills into $SKILLS_STORE"
-  for s_name in spec-writer dev-bugfix-workflow codebase-creation; do
+  for s_name in spec-writer dev-bugfix-workflow design-quality-review codebase-creation; do
     sync_skill "$ROOT/skills/$s_name"
   done
 }

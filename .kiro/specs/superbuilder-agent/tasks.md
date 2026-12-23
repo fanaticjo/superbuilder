@@ -42,3 +42,4 @@
   - [x] T9.12 Run all automated review gates before human review, apply findings, and re-run affected gates after human document comments; record ADR-0012 and extend the contract checks
   - [x] T9.13 Ask for the repository name before scaffolding a new codebase, propose the final product name when available, and record the choice; record ADR-0013 and extend the contract checks
 - [x] T9.14 Split planned work into functional PR slices with tests, enforce a 200-line target and 300-line hard cap with `scripts/pr_budget.py`, record ADR-0014 and extend the contract checks
+- [x] T9.15 Add `design-quality-review` at the spec gate and on the implementation diff, install and map the skill, record ADR-0015 and extend the contract checks

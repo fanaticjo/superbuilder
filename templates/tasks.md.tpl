@@ -9,7 +9,8 @@
   - [ ] T1.2 {{task}} (integration: {{command}})
 - [ ] T2. Review passes after implementation
   - [ ] T2.1 ponytail pass recorded
-  - [ ] T2.2 thermo-nuclear code-quality pass recorded
+  - [ ] T2.2 design-quality-review pass recorded
+  - [ ] T2.3 thermo-nuclear code-quality pass recorded
 - [ ] T3. Fresh clone and pull-request delivery
   - [ ] T3.1 Fresh clone created and its path recorded, even if a local codebase exists
   - [ ] T3.2 Feature branch created; no direct push to a protected mainline

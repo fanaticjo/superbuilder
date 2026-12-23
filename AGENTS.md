@@ -71,7 +71,7 @@ conflict.
 - Apply accepted findings and re-run the affected gates. If a reviewer skill or
   agent is unavailable, perform the same review in-session and record it.
 - Review gates before approval: `grill-with-docs`, `sr-engineer`
-  (`agents/sr-engineer.json`), `ponytail`, `asd-ste100`.
+  (`agents/sr-engineer.json`), `design-quality-review`, `ponytail`, `asd-ste100`.
 - After the automated gates pass, present the spec and review log to the human.
   Apply human document comments, re-run the affected gates, and only then ask
   for approval.
@@ -83,8 +83,9 @@ conflict.
   before scaffolding. If the product name is final, propose it as the
   repository name and ask for confirmation. Otherwise ask for a name. Record
   the choice in `tasks.md` and the design; never invent one.
-- After implementation, run the `ponytail` and `thermo-nuclear-code-quality-review`
-  passes and record their findings.
+- After implementation, run the `ponytail`, `design-quality-review` and
+  `thermo-nuclear-code-quality-review` passes and record their findings. The
+  design-quality pass checks the actual diff, not only the spec.
 - Use plain, unambiguous wording (asd-ste100): one reading per sentence.
 
 ### Delivery through pull requests

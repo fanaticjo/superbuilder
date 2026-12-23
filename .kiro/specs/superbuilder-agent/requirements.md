@@ -74,7 +74,7 @@ whole onboarding.
 ### US-5 Automated review before human review
 - WHEN the required spec artifacts exist THEN the system SHALL immediately run
   all automated review gates without waiting for human review: `grill-with-docs`,
-  an `sr-engineer` reviewer, `ponytail` and `asd-ste100`.
+  an `sr-engineer` reviewer, `design-quality-review`, `ponytail` and `asd-ste100`.
 - WHEN a review produces comments THEN the system SHALL apply them to the spec
   artifacts before human review, record what changed, and re-run the affected
   gates.
@@ -95,8 +95,9 @@ whole onboarding.
 - WHEN any implementation unit lands THEN it SHALL carry a unit test and, where
   it crosses components or runs as a process, an integration test covering the
   functional use case.
-- WHEN implementation completes THEN the system SHALL run the `ponytail` and
-  `thermo-nuclear-code-quality-review` passes and record their findings.
+- WHEN implementation completes THEN the system SHALL run the `ponytail`,
+  `design-quality-review` and `thermo-nuclear-code-quality-review` passes and
+  record their findings.
 
 ### US-7 AWS context
 - WHEN the project touches AWS THEN the system SHALL consult
@@ -152,16 +153,17 @@ whole onboarding.
 
 ### US-13 Repo-authored skill installation
 - WHEN `scripts/fetch-deps.sh` runs THEN it SHALL install the repo-authored
-  `spec-writer`, `dev-bugfix-workflow` and `codebase-creation` skills into the
-  crew skills store.
+  `spec-writer`, `dev-bugfix-workflow`, `design-quality-review` and
+  `codebase-creation` skills into the crew skills store.
 - WHEN the agent runs outside the superbuilder repository THEN it SHALL load
   skills by key with `skill_search` and SHALL NOT assume that
   `skills/<skill-key>/SKILL.md` exists in the user's project.
 - WHEN the agent is installed in Kiro Crew THEN its `resources` SHALL include
   `skill://` mappings for the skills its workflow names, including
   `dev-bugfix-workflow`, `spec-writer`, `codebase-creation`, `research`,
-  `grill-with-docs`, `ponytail`, `asd-ste100` and
-  `thermo-nuclear-code-quality-review`, so a custom agent can see them.
+  `grill-with-docs`, `ponytail`, `asd-ste100`,
+  `thermo-nuclear-code-quality-review` and `design-quality-review`, so a custom
+  agent can see them.
 - WHEN a required skill is missing THEN the agent SHALL run
   `sh scripts/fetch-deps.sh --repo-skills-only` from the superbuilder repo, or
   tell the user to run it, then retry `skill_search`.
@@ -220,6 +222,21 @@ whole onboarding.
   over 300 changed lines SHALL be split before it is opened.
 - Only named, reproducible generated files MAY be excluded with
   `scripts/pr_budget.py --exclude PATH`. Tests SHALL NOT be excluded.
+
+### US-19 Design-quality review gate
+- WHEN the design is reviewed THEN `design-quality-review` SHALL check the
+  significant design choices before human approval.
+- WHEN the implementation is reviewed THEN the same skill SHALL inspect the
+  full diff, surrounding code, callers, tests and API contracts.
+- The gate SHALL check class responsibility, duplicated contracts, refactoring
+  smells, pattern fit, canonical platform abstractions, bounded collections,
+  atomicity, public contracts and the tests that prove them.
+- A pattern SHALL be accepted only when its forces are present and it removes
+  more complexity than it adds.
+- Findings SHALL include `file:line`, a concrete failure or change scenario,
+  the smallest refactoring, a proving test and a reference.
+- Duplicated contracts, mixed responsibilities, bypassed platform abstractions,
+  unbounded reads and unprotected multi-write invariants SHALL block approval.
 
 ## 2. Out of scope (non-goals)
 - No hosted service, UI or packaging pipeline in the MVP.

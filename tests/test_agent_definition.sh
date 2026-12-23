@@ -51,7 +51,7 @@ if [ ! -d "$SKILLS_DIR" ]; then
     exit 1
 fi
 
-REQUIRED_SKILLS=("spec-writer" "dev-bugfix-workflow" "codebase-creation")
+REQUIRED_SKILLS=("spec-writer" "dev-bugfix-workflow" "codebase-creation" "design-quality-review")
 for skill in "${REQUIRED_SKILLS[@]}"; do
     skill_path="$SKILLS_DIR/$skill/SKILL.md"
     if [ ! -f "$skill_path" ]; then
@@ -93,6 +93,7 @@ PROMPT_TERMS=(
     "functional PR"
     "300"
     "pr_budget.py"
+    "design-quality-review"
 )
 for term in "${PROMPT_TERMS[@]}"; do
     if ! echo "$PROMPT" | grep -qi "$term"; then
@@ -137,7 +138,7 @@ echo "  ✓ learn_add is allowed"
 # 7b. Check the agent maps the skills its workflow uses
 echo
 echo "Checking skill mappings..."
-MAPPED_SKILLS=("dev-bugfix-workflow" "spec-writer" "codebase-creation" "research" "grill-with-docs" "grill-me" "grilling" "domain-modeling" "ponytail" "asd-ste100" "thermo-nuclear-code-quality-review")
+MAPPED_SKILLS=("dev-bugfix-workflow" "spec-writer" "codebase-creation" "design-quality-review" "research" "grill-with-docs" "grill-me" "grilling" "domain-modeling" "ponytail" "asd-ste100" "thermo-nuclear-code-quality-review")
 for skill in "${MAPPED_SKILLS[@]}"; do
     if ! jq -e --arg uri "skill://~/.kiro/crew/skills/$skill/SKILL.md" '.resources | index($uri) != null' "$AGENT_FILE" >/dev/null; then
         echo "  ✗ Missing skill mapping: $skill"
@@ -266,7 +267,7 @@ TEST_SKILLS_DIR="$PWD/.test-skills-$$"
 mkdir -p "$TEST_SKILLS_DIR"
 trap 'rm -rf "$TEST_SKILLS_DIR"' EXIT
 KIROCREW_SKILLS="$TEST_SKILLS_DIR" sh scripts/fetch-deps.sh --repo-skills-only >/dev/null
-for skill in spec-writer dev-bugfix-workflow codebase-creation; do
+for skill in spec-writer dev-bugfix-workflow codebase-creation design-quality-review; do
     if [ ! -f "$TEST_SKILLS_DIR/$skill/SKILL.md" ]; then
         echo "  ✗ Installer did not copy $skill"
         exit 1
@@ -367,6 +368,18 @@ if ! grep -q "US-18 Functional PR budget" ".kiro/specs/superbuilder-agent/requir
     echo "  ✗ Requirements missing functional PR budget"
     exit 1
 fi
+if ! grep -q "US-19 Design-quality review gate" ".kiro/specs/superbuilder-agent/requirements.md"; then
+    echo "  ✗ Requirements missing design-quality review gate"
+    exit 1
+fi
+if ! grep -q "T19 | Add design-quality review" ".kiro/specs/superbuilder-agent/design.md"; then
+    echo "  ✗ Design missing design-quality tradeoff"
+    exit 1
+fi
+if [ ! -f "skills/design-quality-review/SKILL.md" ] || [ ! -f "docs/adr/0015-design-quality-review.md" ]; then
+    echo "  ✗ Design-quality skill or ADR-0015 is missing"
+    exit 1
+fi
 if ! grep -q "T18 | Split work into functional slices" ".kiro/specs/superbuilder-agent/design.md"; then
     echo "  ✗ Design missing functional PR budget tradeoff"
     exit 1
@@ -391,7 +404,7 @@ echo
 echo "Summary:"
 echo "  • Agent definition is valid JSON"
 echo "  • All resource paths exist"
-echo "  • spec-writer, dev-bugfix-workflow and codebase-creation are present"
+echo "  • spec-writer, dev-bugfix-workflow, design-quality-review and codebase-creation are present"
 echo "  • Prompt asks for codebase and knowledge-base context"
 echo "  • Every new task and PR starts from a fresh clone"
 echo "  • Repo-authored skills install into the crew store"
@@ -403,6 +416,7 @@ echo "  • Automated reviews run before human approval"
 echo "  • New codebases ask for a repository name before scaffolding"
 echo "  • PR-only delivery uses one squashed commit per PR"
 echo "  • Functional PR slices include tests and stay within 300 changed lines"
+echo "  • Design-quality review checks patterns, refactoring and platform APIs"
 echo "  • learn_add is available for durable lessons"
 echo
 echo "The agent can:"
