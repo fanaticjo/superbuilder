@@ -208,6 +208,19 @@ whole onboarding.
 - The system SHALL record the chosen repository name in `tasks.md` and the
   design, and use it for the local directory and remote repository.
 
+### US-18 Functional PR budget
+- WHEN development work is planned THEN `tasks.md` SHALL split it into
+  functional PR slices, each with one usable result, its unit and integration
+  tests, and a changed-line estimate. Slices SHALL NOT be technical layers.
+- WHEN a PR is prepared THEN it SHALL deliver one functional slice that builds
+  and passes its tests on its own.
+- WHEN a PR is measured THEN the count SHALL be additions plus deletions from
+  `git diff --numstat <base>...HEAD`, including unit and integration tests.
+- The target SHALL be 200 changed lines and the hard cap SHALL be 300. A PR
+  over 300 changed lines SHALL be split before it is opened.
+- Only named, reproducible generated files MAY be excluded with
+  `scripts/pr_budget.py --exclude PATH`. Tests SHALL NOT be excluded.
+
 ## 2. Out of scope (non-goals)
 - No hosted service, UI or packaging pipeline in the MVP.
 - No automatic AWS deployment; AWS remains documented context plus a later

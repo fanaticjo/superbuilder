@@ -16,6 +16,8 @@ two task types share the same stages. The bifurcation is narrow:
   change with unit and integration tests.
 - Both use the same graph context, review gates, approval, implementation,
   post-implementation passes and PR delivery.
+- Both deliver small functional PR slices, never one branch containing the
+  whole feature. A slice is a usable behavior with its own tests.
 
 The superbuilder agent creates a fresh clone, performs task intake and classifies
 the task before this skill starts. Work from that fresh clone, not an old local
@@ -105,7 +107,9 @@ flowchart TD
    - **Development:** give spec-writer the research, codebase, knowledge-base
      and graph context. It writes `requirements.md` with EARS acceptance
      criteria, `design.md` with a `## Tradeoffs` table and a simpler-design
-     check, and `tasks.md` with test commands.
+     check, and `tasks.md` with test commands. `tasks.md` splits the approved
+     work into functional PR slices. Each slice names its behavior, unit and
+     integration tests, dependencies, and estimated changed lines.
    - **Bug:** give spec-writer the reproduction evidence, graph context and
      root-cause analysis. It writes `.kiro/specs/<bug-name>/bugfix.md` with
      current behavior, expected behavior, unchanged behavior, constraints,
@@ -133,12 +137,14 @@ flowchart TD
      again.
    - Record human decisions in the design and an ADR.
    - Implement only after explicit human approval.
-8. **Implement.**
+8. **Implement one functional slice at a time.**
    - **Development:** for a new codebase, confirm the repository name before
      scaffolding. If the product name is final, propose `<product-name>` and ask
      the user to confirm it. If the product name is not final, ask what the
      repository should be called. Record the chosen name in `tasks.md` and the
-     design, then use `codebase-creation`. Implement the approved tasks.
+     design, then use `codebase-creation`. Implement one slice from `tasks.md`
+     with its tests. Finish and open its PR before starting the next slice.
+     Never build every layer first and combine them into one large PR.
    - **Bug:** change only what causes the defect. No unrelated refactors. Keep
      the fix localized to the smallest blast radius.
 9. **Tests.**
@@ -156,8 +162,19 @@ flowchart TD
     `thermo-nuclear-code-quality-review` over the diff and record findings in
     the tasks file or `bugfix.md`.
 11. **Document and deliver.** Update the spec with the PR link, commit hash,
-    proving tests and follow-up work. Open a pull request from a feature branch
-    with one squashed commit. Never push directly to a protected mainline.
+    proving tests and follow-up work. After the final squashed commit and before
+    pushing, run:
+    ```bash
+    python3 <superbuilder-repo>/scripts/pr_budget.py <base-branch>
+    ```
+    The count is additions plus deletions, including unit and integration
+    tests. Target 200 changed lines and never exceed 300. Only reproducible
+    generated files can be excluded with repeated `--exclude PATH` arguments;
+    name every exclusion in the PR. If the count exceeds 300, stop and split
+    the work into smaller functional slices. Never exclude tests to fit.
+    Record the final count in the PR and `tasks.md`. Open a pull request from a
+    feature branch with one squashed commit. Never push directly to a
+    protected mainline.
 
 ## Human collaboration loop
 
@@ -199,6 +216,10 @@ tasks.
   from a feature branch.
 - Keep one commit per PR. Squash review revisions into that commit and update
   the PR branch with `git push --force-with-lease origin <feature-branch>`.
+- Split work into functional slices with their own tests. Target 200 changed
+  lines per PR and never exceed 300. The count includes tests.
+- Run `scripts/pr_budget.py` before opening a PR. Exclude only named
+  reproducible generated files, never tests.
 - Save durable user corrections, preferences and important lessons with
   `learn_add` as soon as they occur. Record project decisions in the spec or an
   ADR as well.
