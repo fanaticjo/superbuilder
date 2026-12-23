@@ -77,6 +77,8 @@ conflict.
   for approval.
 - Implementation tasks carry a unit test and, when they cross components, an
   integration test covering the functional use case.
+- Split implementation into functional PR slices, each with one usable result
+  and its tests. Never build every layer first and combine them into one PR.
 - When no codebase exists, ask for the repository name after spec approval and
   before scaffolding. If the product name is final, propose it as the
   repository name and ask for confirmation. Otherwise ask for a name. Record
@@ -91,6 +93,12 @@ conflict.
 - Keep one commit per pull request. Before opening the PR, squash local commits
   into one commit. After review changes, amend or squash again so the same PR
   still has one commit.
+- Target 200 changed lines per PR and never exceed 300. Count additions plus
+  deletions, including unit and integration tests. Run
+  `python3 <superbuilder-repo>/scripts/pr_budget.py <base-branch>` before
+  opening the PR. Exclude only named reproducible generated files with
+  `--exclude PATH`, never tests. If the total exceeds 300, split the work and
+  do not open the oversized PR.
 - Update the PR branch with `git push --force-with-lease origin <feature-branch>`
   after squashing. Never force-push a protected branch.
 - Do not merge until review and required checks pass.

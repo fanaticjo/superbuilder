@@ -21,6 +21,7 @@ Everything superbuilder needs lives in this repository.
 | `scripts/install.sh` | one-command installer: fetches dependencies, syncs skills, installs the agent definition with backup and `KIRO_AGENTS_DIR` override |
 | `scripts/fetch-deps.sh` | clones or pulls every external source into gitignored `.deps/`, syncs repo-authored and external skills into the crew store, installs the graphify CLI |
 | `scripts/graphify_runner.py` | thin runner over the installed graphify engine |
+| `scripts/pr_budget.py` | checks the 200-line target and 300-line hard cap, including tests; generated exclusions must be named |
 | `.deps/` (gitignored) | external clones: graphify, ponytail suite, thermo-nuclear skills, Matt Pocock skills used here, AWS Agent Toolkit |
 | `docs/aws-context.md` | AWS Agent Toolkit MCP context and prescriptive-guidance links |
 | `docs/adr/` | decision records backing the design's tradeoff rows |
@@ -39,9 +40,10 @@ fresh clone (even when a local codebase exists)
      development: requirements/design/tasks
   -> shared: automated review gates -> apply findings
   -> shared: human review and approval
-  -> shared: implementation
+  -> shared: implementation, one functional slice at a time
   -> tests: bug 3 types; development unit + integration
   -> shared: ponytail + thermo-nuclear passes
+  -> PR budget: target 200 changed lines, hard cap 300 including tests
   -> feature branch -> one squashed commit -> pull request
 ```
 
@@ -51,6 +53,7 @@ fresh clone (even when a local codebase exists)
 sh scripts/install.sh                    # install dependencies, skills and the agent
 sh scripts/fetch-deps.sh                 # refresh dependencies and skills only
 python3 scripts/graphify_runner.py .     # build graphify-out/ for this repo
+python3 scripts/pr_budget.py origin/main # check changed lines including tests
 python3 -m pytest                        # unit + integration tests
 bash tests/test_agent_definition.sh      # agent and workflow contract checks
 ```
@@ -63,6 +66,9 @@ bash tests/test_agent_definition.sh      # agent and workflow contract checks
   and a pull request.
 - Keep one commit per pull request. Squash review revisions into that commit
   and update the PR branch with `git push --force-with-lease`.
+- Plan functional PR slices with their tests. Target 200 changed lines and never
+  exceed 300, including tests. Run `scripts/pr_budget.py` before opening a PR.
+  Exclude only named reproducible generated files, never tests.
 - Save durable corrections, preferences and important lessons with `learn_add`.
   Keep project decisions in specs and ADRs.
 - Run every automated review gate immediately after the spec is written. Apply

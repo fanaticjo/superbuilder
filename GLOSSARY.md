@@ -50,6 +50,11 @@
 - **pull request (PR)**: the only delivery path to a protected mainline branch.
   A PR comes from a feature branch and keeps one squashed commit after review
   revisions.
+- **functional slice**: one small, usable result delivered with its own tests
+  in one PR. It is not a technical layer such as all DTOs or all repositories.
+- **PR budget**: additions plus deletions against the base branch, including
+  unit and integration tests. The target is 200 changed lines and the hard cap
+  is 300. Only named reproducible generated files can be excluded.
 - **durable lesson**: a user correction, preference or important reusable
   lesson saved with `learn_add`. Secrets and one-off task details are excluded.
 - **AWS context**: `docs/aws-context.md`, the AWS Agent Toolkit for AWS MCP

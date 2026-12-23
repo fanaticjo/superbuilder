@@ -90,6 +90,9 @@ PROMPT_TERMS=(
     "Never push directly"
     "one commit per PR"
     "learn_add"
+    "functional PR"
+    "300"
+    "pr_budget.py"
 )
 for term in "${PROMPT_TERMS[@]}"; do
     if ! echo "$PROMPT" | grep -qi "$term"; then
@@ -360,6 +363,22 @@ if ! grep -q "US-10 Pull-request delivery" ".kiro/specs/superbuilder-agent/requi
     echo "  ✗ Requirements missing PR delivery story"
     exit 1
 fi
+if ! grep -q "US-18 Functional PR budget" ".kiro/specs/superbuilder-agent/requirements.md"; then
+    echo "  ✗ Requirements missing functional PR budget"
+    exit 1
+fi
+if ! grep -q "T18 | Split work into functional slices" ".kiro/specs/superbuilder-agent/design.md"; then
+    echo "  ✗ Design missing functional PR budget tradeoff"
+    exit 1
+fi
+if [ ! -x "scripts/pr_budget.py" ] || [ ! -f "tests/unit/test_pr_budget.py" ]; then
+    echo "  ✗ PR budget script or its unit tests are missing"
+    exit 1
+fi
+if [ ! -f "docs/adr/0014-functional-pr-budget.md" ]; then
+    echo "  ✗ ADR-0014 is missing"
+    exit 1
+fi
 if ! grep -q "T10 | Feature branch, PR" ".kiro/specs/superbuilder-agent/design.md"; then
     echo "  ✗ Design missing PR tradeoff"
     exit 1
@@ -383,6 +402,7 @@ echo "  • Graph context precedes the bugfix spec"
 echo "  • Automated reviews run before human approval"
 echo "  • New codebases ask for a repository name before scaffolding"
 echo "  • PR-only delivery uses one squashed commit per PR"
+echo "  • Functional PR slices include tests and stay within 300 changed lines"
 echo "  • learn_add is available for durable lessons"
 echo
 echo "The agent can:"

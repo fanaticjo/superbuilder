@@ -38,8 +38,8 @@ shared: task intake -> fresh clone -> classify
   -> spec-writer writes artifacts (bugfix.md or requirements/design/tasks)
   -> shared: automated review gates -> apply findings
   -> shared: human review and approval
-  -> shared: implement -> tests
-  -> shared: post-implementation passes -> PR
+  -> shared: implement one functional slice -> tests
+  -> shared: post-implementation passes -> PR budget check -> PR
 ```
 
 `spec-writer` writes spec artifacts only. `dev-bugfix-workflow` owns the process
@@ -70,6 +70,7 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 | `agents/superbuilder.json` | main agent definition: fresh clone per task/PR, shared task intake, codebase/knowledge-base questions, bug/development classification, loads `dev-bugfix-workflow` for both task types, uses spec-writer only for artifacts, PR-only delivery and memory rules |
 | `agents/sr-engineer.json` | senior-engineer reviewer agent definition for the review gate; if it is not installed, the workflow runs the same review in-session and records it |
 | `scripts/graphify_runner.py` | thin runner: locates and invokes the graphify CLI (`graphify update <root> --force`) and returns the graph.json path |
+| `scripts/pr_budget.py` | counts additions and deletions against a base branch, including tests; allows named generated-file exclusions and fails above the 300-line hard cap |
 | `.deps/` (gitignored) | clones of every external source named in `scripts/fetch-deps.sh`: graphify, the ponytail suite, the thermo-nuclear skills, the Matt Pocock skills used here, asd-ste100, and the AWS Agent Toolkit context |
 | `scripts/install.sh` | one-command installer: runs `fetch-deps.sh`, installs the agent definition into `~/.kiro/agents/` (or `KIRO_AGENTS_DIR`), and backs up a different existing agent file |
 | `scripts/fetch-deps.sh` | one command that clones or `git pull`s every external source into gitignored `.deps/`, syncs repo-authored pipeline skills (`spec-writer`, `dev-bugfix-workflow`, `codebase-creation`) and external skills into the crew skills store, and installs the graphify CLI (PyPI `graphifyy`) |
@@ -102,9 +103,17 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 7. Approved tasks drive implementation; test commands live in each task. For a
    new codebase, the workflow asks for the repository name before scaffolding,
    proposing the product name when it is final, and records the choice.
-8. The finished change lands on a feature branch with one squashed commit and a
-   pull request. Durable lessons go to `learn_add`; project decisions also go to
-   the spec or an ADR.
+8. Approved tasks drive implementation one functional slice at a time. Each
+   slice has its own tests and opens its own PR before the next slice starts.
+   For a new codebase, the workflow asks for the repository name before
+   scaffolding, proposing the product name when it is final, and records the
+   choice.
+9. Before each PR, `scripts/pr_budget.py` counts additions plus deletions,
+   including tests. The target is 200 changed lines and the hard cap is 300.
+   Only named reproducible generated files can be excluded. An oversized PR is
+   split, not opened. The finished slice lands on a feature branch with one
+   squashed commit and a pull request. Durable lessons go to `learn_add`;
+   project decisions also go to the spec or an ADR.
 
 ## 5. Error and edge behavior
 - Missing task description: ask for the task before classification.
@@ -125,7 +134,9 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 
 ## 6. Testing strategy
 - Unit: the runner helpers (command build, output path, binary location fallback)
-  tested in tests/unit/test_graphify_runner.py.
+  tested in tests/unit/test_graphify_runner.py. PR-budget tests cover numstat
+  parsing, test lines, binary files, generated-path exclusions and the 300-line
+  cap in tests/unit/test_pr_budget.py.
 - Integration: run the graphify CLI through the runner over a fixture tree,
   asserting graph.json exists and carries nodes (tests/integration).
 - Agent contract: `tests/test_agent_definition.sh` checks fresh-clone rules,
@@ -158,6 +169,7 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 | T15 | One `scripts/install.sh` wraps `fetch-deps.sh` and installs the agent definition | separate manual dependency steps and agent copy; a bespoke installer per harness | one command sets up dependencies, skills and the agent; `KIRO_AGENTS_DIR` supports project-local installs and a backup protects an existing agent file (ADR-0011) |
 | T16 | Run all automated review gates before human review | ask for human approval first; treat human review as the review gate | matches Quip-style collaboration: reviewers comment first, the agent applies findings, then the human reviews a clean spec; human comments trigger another automated pass (ADR-0012) |
 | T17 | Ask for the repository name before scaffolding a new codebase | infer the name from the product/spec without asking | a confirmed name avoids renaming the repo later; when the product name is final, it is the proposed default (ADR-0013) |
+| T18 | Split work into functional slices with a 200-line target and a 300-line hard cap, including tests | one PR per feature/layer; no measured limit; a larger reviewer-chosen limit | small functional slices fit human review and still deliver usable behavior; the script makes the limit measurable and excludes only named generated files (ADR-0014) |
 
 Simpler-design check (thermo-nuclear style, applied at design time): shared
 intake and one spec-writer remove duplicated rules instead of adding a new
@@ -272,4 +284,13 @@ needed.
   confirmation; otherwise it asks for a name. The choice is recorded in
   `tasks.md` and the design. Updated AGENTS.md, the agent definition,
   codebase-creation, the workflow, specs, guides and contract tests.
+  Verdict: APPROVE.
+- Functional PR budget (ADR-0014), 2026-12-23: mdquip PR #1 reached 15,423
+  additions across 94 files, and the post-implementation reviewers missed
+  design problems that human review later found. Added functional PR slices,
+  a 200-line target and a 300-line hard cap including tests. The deterministic
+  `scripts/pr_budget.py` counts additions plus deletions, allows named
+  generated-file exclusions and fails above the cap. Ponytail check: one small
+  script and no new service or configuration. Thermo-nuclear check: the budget
+  work and the design-review gate are separate PRs, each under the cap.
   Verdict: APPROVE.

@@ -44,7 +44,10 @@ Do not research, run graphify, reproduce the bug, or invent the missing facts.
    - Development: requirements use EARS (`WHEN ... THEN the system SHALL ...`).
      The design must contain a `## Tradeoffs` table with choice, alternatives
      and why the choice wins here, plus a simpler-design check. Tasks map back
-     to requirements and include test commands.
+     to requirements and include test commands. Split tasks into functional PR
+     slices, each with one usable result, its unit and integration tests, and a
+     changed-line estimate. Target 200 changed lines and never exceed 300,
+     including tests.
    - Bugfix: fill current behavior, expected behavior, unchanged behavior,
      constraints, context sources and root cause. Cite the reproduction and
      graph evidence.

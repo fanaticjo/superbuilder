@@ -34,4 +34,5 @@ WHEN {{condition}} THEN the system SHALL CONTINUE TO {{existing behavior}}.
 - Pull request: {{URL}}
 - Commit: {{single squashed commit hash}}
 - Blast radius: {{files and dependent behavior}}
+- Changed lines: {{N}} including tests (target 200, hard cap 300; name any generated exclusions)
 - Follow-up work: {{deferred items, or none}}
