@@ -48,12 +48,12 @@ flowchart TD
     RootCause -->|Yes| Analyze[4B. Root cause analysis<br/>cite graph]
     RootCause -->|No| WriteSpec[5. Load spec-writer<br/>write requirements/design/tasks]
     Analyze --> WriteBugfix[5. Load spec-writer<br/>write bugfix.md]
-    WriteSpec --> Review[6. Review gates<br/>grill-with-docs, sr-engineer,<br/>ponytail, asd-ste100]
+    WriteSpec --> Review[6. Review gates<br/>grill-with-docs, sr-engineer,<br/>design-quality-review, ponytail, asd-ste100]
     WriteBugfix --> Review
     Review --> Approval[7. Approval]
     Approval --> Implement[8. Implement<br/>bug: smallest fix<br/>development: approved tasks]
     Implement --> Tests[9. Tests<br/>bug: 3 test types<br/>development: unit + integration]
-    Tests --> Post[10. Post-implementation passes<br/>ponytail + thermo-nuclear]
+    Tests --> Post[10. Post-implementation passes<br/>ponytail + design-quality + thermo-nuclear]
     Post --> Document[11. Document and open PR]
     Document --> End([Work complete])
 
@@ -122,6 +122,8 @@ flowchart TD
    approval, or offer approval options first.
    - `grill-with-docs`: grilling questions and domain-modeling checks
    - `sr-engineer`: architecture and correctness review
+   - `design-quality-review`: design choices, refactoring smells, pattern
+     fit and canonical platform abstractions
    - `ponytail`: smallest complete change; name what was skipped
    - `asd-ste100`: one reading per sentence
 
@@ -158,9 +160,12 @@ flowchart TD
 
      Name them `test_bug_<id>_reproduction`, `test_bug_<id>_fix` and
      `test_bug_<id>_regression_<scenario>`.
-10. **Post-implementation passes.** Run `ponytail` and
-    `thermo-nuclear-code-quality-review` over the diff and record findings in
-    the tasks file or `bugfix.md`.
+10. **Post-implementation passes.** Run `ponytail`,
+    `design-quality-review` and `thermo-nuclear-code-quality-review` over the
+    diff. Apply and record findings in the tasks file or `bugfix.md`. The
+    design-quality pass checks the actual diff, including contract
+    duplication, class responsibility, refactoring smells, pattern fit,
+    canonical platform APIs, pagination, atomicity and public contracts.
 11. **Document and deliver.** Update the spec with the PR link, commit hash,
     proving tests and follow-up work. After the final squashed commit and before
     pushing, run:
@@ -240,6 +245,7 @@ tasks.
 - Review gates before merge.
 - Automated review gates run before human review, never after an approval request.
 - Human comments trigger another automated review pass before implementation.
+- `design-quality-review` runs at the spec gate and on the implementation diff.
 - Unchanged behavior verified with the full test suite.
 
 ## AWS work

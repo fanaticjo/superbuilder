@@ -171,9 +171,10 @@ Then in a chat session, run:
 skill_search(action=read, key=dev-bugfix-workflow)
 ```
 
-**Expected:** `spec-writer`, `dev-bugfix-workflow` and `codebase-creation` exist
-under `~/.kiro/crew/skills/`, and `dev-bugfix-workflow` loads by key. The agent
-uses this installed skill for both development tasks and bug fixes.
+**Expected:** `spec-writer`, `dev-bugfix-workflow`, `design-quality-review` and
+`codebase-creation` exist under `~/.kiro/crew/skills/`, and
+`dev-bugfix-workflow` loads by key. The agent uses this installed skill for both
+development tasks and bug fixes.
 
 ## Test 14: One Workflow, One Bifurcation
 
@@ -190,9 +191,10 @@ the spec artifacts.
 Give the agent a development task with a new spec.
 
 **Expected:** After spec-writer writes the artifacts, the agent immediately runs
-all automated review gates and applies their findings. It does not ask for
-approval first. It presents the spec and review log only after every gate
-passes.
+all automated review gates and applies their findings, including
+`design-quality-review`. It does not ask for approval first. It presents the
+spec and review log only after every gate passes. The design-quality gate also
+runs on the implementation diff.
 
 Then comment on the spec as a human reviewer.
 
@@ -255,7 +257,7 @@ bash tests/test_agent_definition.sh
 
 **Check 1:** Skills in crew store?
 ```bash
-ls ~/.kiro/crew/skills/ | grep -E "spec-writer|dev-bugfix-workflow|codebase-creation|ponytail|thermo"
+ls ~/.kiro/crew/skills/ | grep -E "spec-writer|dev-bugfix-workflow|design-quality-review|codebase-creation|ponytail|thermo"
 ```
 
 **Check 2:** Run fetch-deps?

@@ -36,10 +36,12 @@ shared: task intake -> fresh clone -> classify
   -> shared: research -> graph context
   -> bug only: root cause
   -> spec-writer writes artifacts (bugfix.md or requirements/design/tasks)
-  -> shared: automated review gates -> apply findings
+  -> shared: automated review gates, including design-quality-review
+     -> apply findings
   -> shared: human review and approval
   -> shared: implement one functional slice -> tests
-  -> shared: post-implementation passes -> PR budget check -> PR
+  -> shared: post-implementation passes, including design-quality-review
+     -> PR budget check -> PR
 ```
 
 `spec-writer` writes spec artifacts only. `dev-bugfix-workflow` owns the process
@@ -66,6 +68,7 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 | `templates/*.tpl` | the fixed artifact shape: requirements (EARS), design (with `## Tradeoffs`), tasks, bugfix (defect, fix, unchanged behavior, graph context) |
 | `skills/spec-writer/SKILL.md` | Artifact-only writer. Development mode writes `requirements.md`, `design.md` and `tasks.md`; bugfix mode writes `bugfix.md`. It does not research, graphify, review, approve, implement or test. |
 | `skills/dev-bugfix-workflow/SKILL.md` | Complete workflow for development and bug fixes with one bifurcation: shared context/research/graph, review, approval, implementation passes and PR; bug-specific reproduction/root cause, artifact type and test types. Includes a mermaid flow diagram. |
+| `skills/design-quality-review/SKILL.md` | Design and implementation review for refactoring smells, pattern fit, class responsibility, duplicated contracts, canonical platform APIs, pagination, atomicity and public contracts. Includes Java/AWS checks without making patterns mandatory. |
 | `skills/codebase-creation/SKILL.md` | scaffolding rules for new codebases created from approved tasks; asks for the repository name first, proposing the product name when final |
 | `agents/superbuilder.json` | main agent definition: fresh clone per task/PR, shared task intake, codebase/knowledge-base questions, bug/development classification, loads `dev-bugfix-workflow` for both task types, uses spec-writer only for artifacts, PR-only delivery and memory rules |
 | `agents/sr-engineer.json` | senior-engineer reviewer agent definition for the review gate; if it is not installed, the workflow runs the same review in-session and records it |
@@ -73,7 +76,7 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 | `scripts/pr_budget.py` | counts additions and deletions against a base branch, including tests; allows named generated-file exclusions and fails above the 300-line hard cap |
 | `.deps/` (gitignored) | clones of every external source named in `scripts/fetch-deps.sh`: graphify, the ponytail suite, the thermo-nuclear skills, the Matt Pocock skills used here, asd-ste100, and the AWS Agent Toolkit context |
 | `scripts/install.sh` | one-command installer: runs `fetch-deps.sh`, installs the agent definition into `~/.kiro/agents/` (or `KIRO_AGENTS_DIR`), and backs up a different existing agent file |
-| `scripts/fetch-deps.sh` | one command that clones or `git pull`s every external source into gitignored `.deps/`, syncs repo-authored pipeline skills (`spec-writer`, `dev-bugfix-workflow`, `codebase-creation`) and external skills into the crew skills store, and installs the graphify CLI (PyPI `graphifyy`) |
+| `scripts/fetch-deps.sh` | one command that clones or `git pull`s every external source into gitignored `.deps/`, syncs repo-authored pipeline skills (`spec-writer`, `dev-bugfix-workflow`, `design-quality-review`, `codebase-creation`) and external skills into the crew skills store, and installs the graphify CLI (PyPI `graphifyy`) |
 | `docs/aws-context.md` | AWS Agent Toolkit MCP context and prescriptive-guidance links |
 | `docs/adr/` | decision records backing the design's tradeoff entries |
 | `GLOSSARY.md`, `AGENTS.md` | shared vocabulary and agent operating rules |
@@ -97,9 +100,10 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
    `.kiro/specs/<name>/{requirements,design,tasks}.md`, or the bugfix template
    into `.kiro/specs/<bug-name>/bugfix.md`. It writes artifacts only.
 6. The workflow immediately runs all automated review gates and applies
-   accepted findings. Only after every gate passes does it present the spec and
-   review log to the human. Human comments trigger another automated review
-   pass before implementation.
+   accepted findings. `design-quality-review` checks significant design choices
+   at this gate and checks the full implementation diff after coding. Only
+   after every gate passes does it present the spec and review log to the human.
+   Human comments trigger another automated review pass before implementation.
 7. Approved tasks drive implementation; test commands live in each task. For a
    new codebase, the workflow asks for the repository name before scaffolding,
    proposing the product name when it is final, and records the choice.
@@ -170,6 +174,7 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 | T16 | Run all automated review gates before human review | ask for human approval first; treat human review as the review gate | matches Quip-style collaboration: reviewers comment first, the agent applies findings, then the human reviews a clean spec; human comments trigger another automated pass (ADR-0012) |
 | T17 | Ask for the repository name before scaffolding a new codebase | infer the name from the product/spec without asking | a confirmed name avoids renaming the repo later; when the product name is final, it is the proposed default (ADR-0013) |
 | T18 | Split work into functional slices with a 200-line target and a 300-line hard cap, including tests | one PR per feature/layer; no measured limit; a larger reviewer-chosen limit | small functional slices fit human review and still deliver usable behavior; the script makes the limit measurable and excludes only named generated files (ADR-0014) |
+| T19 | Add design-quality review at the spec gate and on the implementation diff | rely on ponytail and thermo-nuclear alone; review only the final diff; require patterns everywhere | the mdquip review showed that size and generic maintainability checks miss contract duplication, class responsibility and canonical SDK choices; a dedicated gate makes those checks explicit without forcing patterns (ADR-0015) |
 
 Simpler-design check (thermo-nuclear style, applied at design time): shared
 intake and one spec-writer remove duplicated rules instead of adding a new
@@ -294,3 +299,12 @@ needed.
   script and no new service or configuration. Thermo-nuclear check: the budget
   work and the design-review gate are separate PRs, each under the cap.
   Verdict: APPROVE.
+- Design-quality review gate (ADR-0015), 2026-12-23: the mdquip post-review
+  found that ponytail's smallest-change bias and thermo-nuclear's file-size and
+  generic-structure heuristics did not report duplicate API models, nested
+  configuration, low-level persistence mapping, magic values, unbounded folder
+  reads, atomicity risks or missing method contracts. Added
+  `design-quality-review` at the spec gate and on the implementation diff.
+  Ponytail check: patterns are conditional tools, not required layers.
+  Thermo-nuclear check: the new skill has one job and is installed and mapped
+  like the other workflow skills. Verdict: APPROVE.

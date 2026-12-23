@@ -58,7 +58,7 @@ ls ~/.kiro/agents/superbuilder.json
 kiro-cli agent list
 
 # Check skills are installed
-ls ~/.kiro/crew/skills/ | grep -E "spec-writer|dev-bugfix-workflow|codebase-creation|ponytail|thermo"
+ls ~/.kiro/crew/skills/ | grep -E "spec-writer|dev-bugfix-workflow|design-quality-review|codebase-creation|ponytail|thermo"
 
 # Verify graphify CLI
 which graphify
@@ -111,7 +111,7 @@ The agent will:
 11. Apply human comments, then re-run the affected automated gates
 12. For a new codebase, ask for the repository name; propose the product name if final
 13. Implement with unit + integration tests, or 3 bug-fix test types
-14. Run post-implementation quality passes
+14. Run post-implementation quality passes, including `design-quality-review`
 15. Open a pull request with one squashed commit
 
 ### Delivery and memory
@@ -172,8 +172,8 @@ sh scripts/fetch-deps.sh --repo-skills-only
 ls ~/.kiro/crew/skills/
 ```
 
-This installs `spec-writer`, `dev-bugfix-workflow` and `codebase-creation`
-without fetching external sources. Use `sh scripts/fetch-deps.sh` to refresh
+This installs `spec-writer`, `dev-bugfix-workflow`, `design-quality-review` and
+`codebase-creation` without fetching external sources. Use `sh scripts/fetch-deps.sh` to refresh
 both repo-authored and external skills.
 
 **Graphify not found:**

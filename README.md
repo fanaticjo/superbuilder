@@ -14,6 +14,7 @@ Everything superbuilder needs lives in this repository.
 | `templates/` | artifact shapes every new spec copies: requirements, design, tasks, bugfix |
 | `skills/spec-writer/` | artifact-only writer: requirements/design/tasks for development, `bugfix.md` for bugs; no research, graph, review or implementation |
 | `skills/dev-bugfix-workflow/` | complete workflow for development and bug fixes: shared research, graph, review, approval, implementation, tests and PR; bug-specific reproduction, root cause and test types |
+| `skills/design-quality-review/` | explicit design and refactoring review: pattern fit, class responsibility, duplicated contracts and canonical platform APIs |
 | `skills/codebase-creation/` | scaffolding skill for new codebases; asks for the repository name first and proposes the product name when final |
 | `skills/example-skill/`, `skills/kiro-spec-best-practices/` | starter skill shape; distilled Kiro spec best practices |
 | `agents/superbuilder.json` | main agent definition: fresh clone per task/PR, task intake, bug/development routing, spec-writer rule, PR delivery and durable memory |
@@ -42,7 +43,7 @@ fresh clone (even when a local codebase exists)
   -> shared: human review and approval
   -> shared: implementation, one functional slice at a time
   -> tests: bug 3 types; development unit + integration
-  -> shared: ponytail + thermo-nuclear passes
+  -> shared: ponytail + design-quality + thermo-nuclear passes
   -> PR budget: target 200 changed lines, hard cap 300 including tests
   -> feature branch -> one squashed commit -> pull request
 ```
@@ -73,7 +74,8 @@ bash tests/test_agent_definition.sh      # agent and workflow contract checks
   Keep project decisions in specs and ADRs.
 - Run every automated review gate immediately after the spec is written. Apply
   findings before asking for human approval. Human comments trigger another
-  automated pass.
+  automated pass. `design-quality-review` runs at both the spec gate and on the
+  implementation diff.
 - For a new codebase, ask for the repository name after spec approval and before
   scaffolding. If the product name is final, propose it and ask for confirmation.
 

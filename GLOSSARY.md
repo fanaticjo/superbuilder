@@ -34,9 +34,15 @@
   external sources and repo-authored skills: clone external sources once into
   gitignored `.deps/`, refresh with `git pull --ff-only`, sync repo-authored and
   external skills into the crew skills store.
-- **review gate**: one of `grill-with-docs`, `sr-engineer`, `ponytail` or
-  `asd-ste100`. Every gate runs automatically as soon as the spec is written.
-  Findings are applied before the human sees the spec.
+- **review gate**: one of `grill-with-docs`, `sr-engineer`,
+  `design-quality-review`, `ponytail` or `asd-ste100`. Every gate runs
+  automatically as soon as the spec is written. Findings are applied before
+  the human sees the spec. `design-quality-review` also runs on the
+  implementation diff.
+- **design-quality review**: the explicit check for refactoring smells, pattern
+  fit, class responsibility, duplicated contracts and canonical platform
+  abstractions. It uses refactoring.guru and platform documentation. Patterns
+  are optional tools, not required layers.
 - **human review**: the approval step after all automated gates pass. Human
   comments trigger another automated review pass before implementation.
 - **repository name**: the name chosen for a new codebase after spec approval
