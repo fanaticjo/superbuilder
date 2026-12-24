@@ -29,3 +29,21 @@ STORE=$(mktemp -d)
 KIROCREW_SKILLS="$STORE" sh "$FETCH" --repo-skills-only >/dev/null
 [ -f "$STORE/ui-design/SKILL.md" ] || { echo "✗ ui-design not installed"; exit 1; }
 echo "✓ --repo-skills-only installs ui-design"
+
+# ui-agent: valid JSON, skill:// resources equal the lens list, no spawn_run.
+AGENT=agents/ui-agent.json
+jq empty "$AGENT" || { echo "✗ invalid JSON in $AGENT"; exit 1; }
+for skill in ui-design $UI_SKILLS; do
+  jq -e --arg r "skill://~/.kiro/crew/skills/$skill/SKILL.md" '.resources | index($r)' "$AGENT" >/dev/null \
+    || { echo "✗ $AGENT misses resource $skill"; exit 1; }
+done
+[ "$(jq '[.resources[] | select(startswith("skill://"))] | length' "$AGENT")" = "12" ] \
+  || { echo "✗ $AGENT has extra skill resources"; exit 1; }
+jq -e '.allowedTools | map(test("spawn_run")) | any | not' "$AGENT" >/dev/null \
+  || { echo "✗ ui-agent must not start agents"; exit 1; }
+echo "✓ ui-agent resources match the 12 skills; no spawn_run"
+AGENTS_OUT=$(mktemp -d)
+KIRO_AGENTS_DIR="$AGENTS_OUT" KIROCREW_SKILLS="$(mktemp -d)" sh scripts/install.sh --repo-skills-only >/dev/null
+[ -f "$AGENTS_OUT/superbuilder.json" ] && [ -f "$AGENTS_OUT/ui-agent.json" ] \
+  || { echo "✗ install.sh did not install both agents"; exit 1; }
+echo "✓ install.sh installs both agents"

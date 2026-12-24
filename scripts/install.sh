@@ -10,9 +10,8 @@
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-AGENT_SRC="$ROOT/agents/superbuilder.json"
+AGENTS="superbuilder ui-agent"
 AGENT_DIR="${KIRO_AGENTS_DIR:-$HOME/.kiro/agents}"
-AGENT_DEST="$AGENT_DIR/superbuilder.json"
 MODE=${1:-}
 
 case "$MODE" in
@@ -30,10 +29,12 @@ case "$MODE" in
     ;;
 esac
 
-if [ ! -f "$AGENT_SRC" ]; then
-  echo "agent definition not found: $AGENT_SRC" >&2
-  exit 1
-fi
+for agent in $AGENTS; do
+  if [ ! -f "$ROOT/agents/$agent.json" ]; then
+    echo "agent definition not found: $ROOT/agents/$agent.json" >&2
+    exit 1
+  fi
+done
 
 echo "== install dependencies and skills"
 if [ -n "$MODE" ]; then
@@ -49,17 +50,20 @@ if ! mkdir -p "$AGENT_DIR" 2>/dev/null; then
   exit 1
 fi
 
-if [ -f "$AGENT_DEST" ] && ! cmp -s "$AGENT_SRC" "$AGENT_DEST"; then
-  backup="$AGENT_DEST.bak.$(date +%Y%m%d%H%M%S).$$"
-  cp "$AGENT_DEST" "$backup"
-  echo "backup $backup"
-fi
+for agent in $AGENTS; do
+  AGENT_SRC="$ROOT/agents/$agent.json"
+  AGENT_DEST="$AGENT_DIR/$agent.json"
+  if [ -f "$AGENT_DEST" ] && ! cmp -s "$AGENT_SRC" "$AGENT_DEST"; then
+    backup="$AGENT_DEST.bak.$(date +%Y%m%d%H%M%S).$$"
+    cp "$AGENT_DEST" "$backup"
+    echo "backup $backup"
+  fi
 
-if ! cp "$AGENT_SRC" "$AGENT_DEST" 2>/dev/null; then
-  echo "cannot write $AGENT_DEST" >&2
-  echo "Set KIRO_AGENTS_DIR to a writable directory, or run from a terminal outside the sandbox." >&2
-  exit 1
-fi
-
-echo "agent superbuilder -> $AGENT_DEST"
+  if ! cp "$AGENT_SRC" "$AGENT_DEST" 2>/dev/null; then
+    echo "cannot write $AGENT_DEST" >&2
+    echo "Set KIRO_AGENTS_DIR to a writable directory, or run from a terminal outside the sandbox." >&2
+    exit 1
+  fi
+  echo "agent $agent -> $AGENT_DEST"
+done
 echo "done. Open Customize -> Custom agents, or run: kiro-cli chat --agent superbuilder"
