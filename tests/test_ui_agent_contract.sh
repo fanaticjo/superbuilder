@@ -15,3 +15,17 @@ for skill in $UI_SKILLS; do
   [ ! -e "skills/$skill" ] || { echo "✗ skills/$skill is vendored"; exit 1; }
 done
 echo "✓ 11 UI skill paths listed, none vendored"
+
+# ui-design names every lens skill and is installed with the repo skills.
+DESIGN=skills/ui-design/SKILL.md
+[ -f "$DESIGN" ] || { echo "✗ $DESIGN missing"; exit 1; }
+head -2 "$DESIGN" | grep -q '^name: ui-design$' || { echo "✗ ui-design frontmatter"; exit 1; }
+for skill in $UI_SKILLS; do
+  grep -q "\`$skill\`" "$DESIGN" || { echo "✗ ui-design does not name $skill"; exit 1; }
+done
+echo "✓ ui-design names all 11 skills"
+grep -q 'codebase-creation ui-design; do' "$FETCH" || { echo "✗ ui-design not synced"; exit 1; }
+STORE=$(mktemp -d)
+KIROCREW_SKILLS="$STORE" sh "$FETCH" --repo-skills-only >/dev/null
+[ -f "$STORE/ui-design/SKILL.md" ] || { echo "✗ ui-design not installed"; exit 1; }
+echo "✓ --repo-skills-only installs ui-design"
