@@ -25,6 +25,8 @@ tool, not a target.
 
 1. **Single source of truth.** Flag duplicate request/response models, parallel
    schemas and mappings that must change together. Name the canonical source.
+   For APIs, generate server types, clients and SDKs from one contract model.
+   Avoid handwritten duplicates.
 2. **Class responsibility.** Flag classes that own unrelated configuration,
    orchestration, mapping or persistence. Prefer cohesive classes and direct
    dependencies over nested or pass-through wrappers.
@@ -54,6 +56,17 @@ tool, not a target.
 9. **Tests.** Require a test that fails when each reported design rule breaks.
    Cross-component mappings, pagination and concurrency need integration
    tests, not only unit tests with mocks.
+10. **Deployment fit.** Compare choices on product needs: runtime cost, scale,
+    support, team skills, cold starts, connection limits and distributed state.
+    Do not use an earlier project's architecture as the baseline. Require a
+    measured spike for an uncertain compatibility or performance claim.
+11. **Access and runtime clarity.** Name the identity-verification rule,
+    membership and role store, session store and workspace-switching behavior.
+    Link accounts only with provider-verified email. Label in-process calls,
+    queues and transaction boundaries in the design.
+12. **Data model and diagrams.** Require an ER diagram and C4 context,
+    container, component and detailed-flow diagrams. Challenge redundant
+    tables, duplicate state and unclear names.
 
 ## Java and AWS checks
 

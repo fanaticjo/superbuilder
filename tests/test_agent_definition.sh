@@ -94,6 +94,8 @@ PROMPT_TERMS=(
     "300"
     "pr_budget.py"
     "design-quality-review"
+    "vision gaps"
+    "ER and C4"
 )
 for term in "${PROMPT_TERMS[@]}"; do
     if ! echo "$PROMPT" | grep -qi "$term"; then
@@ -372,6 +374,26 @@ if ! grep -q "US-19 Design-quality review gate" ".kiro/specs/superbuilder-agent/
     echo "  ✗ Requirements missing design-quality review gate"
     exit 1
 fi
+if ! grep -q "US-20 Product vision and design evidence" ".kiro/specs/superbuilder-agent/requirements.md"; then
+    echo "  ✗ Requirements missing product-vision evidence"
+    exit 1
+fi
+if ! grep -q "T20 | Add product-vision and design-evidence checks" ".kiro/specs/superbuilder-agent/design.md"; then
+    echo "  ✗ Design missing product-vision evidence tradeoff"
+    exit 1
+fi
+if [ ! -f "docs/adr/0016-product-vision-and-design-evidence.md" ]; then
+    echo "  ✗ ADR-0016 is missing"
+    exit 1
+fi
+if ! grep -q "Deployment fit" "$SKILLS_DIR/design-quality-review/SKILL.md"; then
+    echo "  ✗ Design-quality review does not check deployment fit"
+    exit 1
+fi
+if ! grep -qi "time-box spikes" "$BUGFIX_SKILL"; then
+    echo "  ✗ Workflow does not time-box technical spikes"
+    exit 1
+fi
 if ! grep -q "T19 | Add design-quality review" ".kiro/specs/superbuilder-agent/design.md"; then
     echo "  ✗ Design missing design-quality tradeoff"
     exit 1
@@ -417,6 +439,7 @@ echo "  • New codebases ask for a repository name before scaffolding"
 echo "  • PR-only delivery uses one squashed commit per PR"
 echo "  • Functional PR slices include tests and stay within 300 changed lines"
 echo "  • Design-quality review checks patterns, refactoring and platform APIs"
+echo "  • Product vision, mockups and spikes feed the design before approval"
 echo "  • learn_add is available for durable lessons"
 echo
 echo "The agent can:"

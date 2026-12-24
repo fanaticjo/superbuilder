@@ -83,6 +83,10 @@ flowchart TD
    paths for the spec step, or record that none exist.
 2. **Research and bug reproduction.**
    - **Development:** research the task and supplied context. Record sources.
+     For a new product, review the vision for release-scope conflicts, missing
+     role definitions, undefined business rules and non-goals. Record the
+     resolved gaps before the spec. For a UI-heavy product, create and review a
+     clickable mockup before final spec approval.
    - **Bug:** reproduce the defect first. Run the code, trigger the bug, capture
      the error or wrong behavior. Record exact steps, inputs and environment.
      If you cannot reproduce it, ask for more context (version, platform, data).
@@ -109,7 +113,8 @@ flowchart TD
      criteria, `design.md` with a `## Tradeoffs` table and a simpler-design
      check, and `tasks.md` with test commands. `tasks.md` splits the approved
      work into functional PR slices. Each slice names its behavior, unit and
-     integration tests, dependencies, and estimated changed lines.
+     integration tests, dependencies, and estimated changed lines. For a new
+     product, supply the vision gaps and mockup feedback.
    - **Bug:** give spec-writer the reproduction evidence, graph context and
      root-cause analysis. It writes `.kiro/specs/<bug-name>/bugfix.md` with
      current behavior, expected behavior, unchanged behavior, constraints,
@@ -123,7 +128,8 @@ flowchart TD
    - `grill-with-docs`: grilling questions and domain-modeling checks
    - `sr-engineer`: architecture and correctness review
    - `design-quality-review`: design choices, refactoring smells, pattern
-     fit and canonical platform abstractions
+     fit, canonical platform abstractions, deployment fit, access model,
+     diagrams and API contract source
    - `ponytail`: smallest complete change; name what was skipped
    - `asd-ste100`: one reading per sentence
 
@@ -131,9 +137,14 @@ flowchart TD
    pass. Append every verdict and change to the spec's `## Review log`. If a
    reviewer skill or agent is unavailable, perform the same review in-session
    and record it as `run in-session`. Never skip a gate.
+   Before human review, time-box spikes for uncertain library, runtime or
+   deployment claims. Record versions, tests and results in the design, and
+   remove fallbacks that the spike disproves.
 7. **Human review and approval.** Start this stage only after every automated
    gate passes.
    - Present the spec and its review log to the human.
+   - For a UI-heavy product, present the clickable mockup and its feedback
+     with the spec. Do not ask for final approval before that review.
    - Treat human document comments as review input. Apply them, re-run the
      affected automated gates, update the review log, and present the spec
      again.

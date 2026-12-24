@@ -34,6 +34,8 @@ Everything superbuilder needs lives in this repository.
 ```
 fresh clone (even when a local codebase exists)
   -> shared: task intake -> classify -> research (bug: reproduce first)
+  -> new product: vision gap review
+  -> UI-heavy product: clickable mockup review
   -> graph context
   -> bug only: root cause
   -> spec-writer writes artifacts

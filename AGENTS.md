@@ -47,6 +47,11 @@ conflict.
 
 ### Research, graph context and specs
 - Research before spec: record sources used (URLs or paths).
+- For a new product, review the vision for release-scope conflicts, missing
+  role definitions, undefined business rules and non-goals. Record the resolved
+  gaps before the spec.
+- For a UI-heavy product, create and review a clickable mockup before final
+  spec approval.
 - Ask only questions whose answers change the spec; state the default otherwise.
 - Understand codebases through the graph, not grepping: run
   `python3 scripts/graphify_runner.py <repo-root>` and read
@@ -60,6 +65,9 @@ conflict.
   spec-writing stage; it does not replace the bug investigation.
 - Copy templates from `templates/` for every new spec.
 - Every design artifact carries a `## Tradeoffs` table with real alternatives.
+- Every design includes an ER diagram, C4 context/container/component/flow
+  diagrams, deployment tradeoffs, the API contract source, the access-control
+  source of truth, and runtime and transaction boundaries.
 - Refresh external sources and repo-authored skills with
   `sh scripts/fetch-deps.sh`. Install or refresh the agent with
   `sh scripts/install.sh`. Never hand-copy a third-party skill or engine into
@@ -75,6 +83,8 @@ conflict.
 - After the automated gates pass, present the spec and review log to the human.
   Apply human document comments, re-run the affected gates, and only then ask
   for approval.
+- Before human review, time-box spikes for uncertain library, runtime or
+  deployment claims. Record versions, tests and results in the design.
 - Implementation tasks carry a unit test and, when they cross components, an
   integration test covering the functional use case.
 - Split implementation into functional PR slices, each with one usable result
