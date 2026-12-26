@@ -101,6 +101,24 @@ Use it for review only, not to author a design. Its skill folder is
    checksummed binary on first use. If it fails once after a retry, record the failure and
    go on without it.
 
+## Review rules: the agent does the review, not the user
+
+- Run every review step yourself: the lens review, impeccable `critique`, `audit`
+  and `polish`, and the browser checks. If no sub-agent tool exists, run
+  `critique` in one session and mark it `⚠ DEGRADED`. A degraded run is still a
+  run. Never leave a review for the user.
+- Skip impeccable's "Ask the User" and "Recommended Actions" steps. You own the
+  fix list.
+- Apply every accepted finding. Re-run the checks that failed. Repeat until
+  they pass or a finding is accepted with a reason.
+- Test every state and viewport the screens have before you report: desktop and
+  phone width (390 px), the navigation drawer, list, board, task panel, empty
+  and error states. List what you did not test and why. Do not offer it as a
+  choice.
+- The only human step is approval of the mockup. Report done work as a
+  statement. Ask a question only when you need a decision that you cannot read,
+  run or infer.
+
 ## Report
 
 End each stage with: stage name, skills read, findings with their fix,

@@ -59,3 +59,10 @@ jq -e '.prompt | contains("ui-agent") and contains("stage `mockup`")' agents/sup
   || { echo "✗ superbuilder prompt does not route UI tasks"; exit 1; }
 [ -f docs/adr/0017-ui-agent-and-framework-default.md ] || { echo "✗ ADR-0017 missing"; exit 1; }
 echo "✓ workflow orders mockup before gates and approval; agent routes UI tasks"
+
+# The agent runs UI reviews itself; the human only approves the mockup.
+grep -q '^## Review rules: the agent does the review' skills/ui-design/SKILL.md || { echo "✗ ui-design lacks the review rules"; exit 1; }
+grep -q 'Skip impeccable.s "Ask the User"' skills/ui-design/SKILL.md || { echo "✗ ui-design must skip impeccable Ask the User"; exit 1; }
+jq -e '.prompt | contains("Run every review, test and fix step yourself")' agents/ui-agent.json >/dev/null || { echo "✗ ui-agent prompt lacks the no-handoff rule"; exit 1; }
+grep -q 'never hands a review' skills/dev-bugfix-workflow/SKILL.md || { echo "✗ workflow lacks the no-handoff rule"; exit 1; }
+echo "✓ UI reviews are run by the agent, not handed to the user"
