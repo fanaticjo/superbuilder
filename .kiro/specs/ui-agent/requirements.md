@@ -75,7 +75,7 @@
 - Story: As the owner, I want one default component framework, changed only for
   a stated reason.
 - WHEN a project has a UI THEN the design SHALL name the component framework.
-  The default SHALL be the framework recorded in ADR-0016.
+  The default SHALL be the framework recorded in ADR-0017.
 - WHEN the design picks another framework THEN it SHALL add a `## Tradeoffs`
   row that names the default as an alternative and gives the project reasons.
   The UI review gate SHALL check that row.

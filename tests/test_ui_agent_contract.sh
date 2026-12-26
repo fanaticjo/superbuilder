@@ -47,3 +47,15 @@ KIRO_AGENTS_DIR="$AGENTS_OUT" KIROCREW_SKILLS="$(mktemp -d)" sh scripts/install.
 [ -f "$AGENTS_OUT/superbuilder.json" ] && [ -f "$AGENTS_OUT/ui-agent.json" ] \
   || { echo "✗ install.sh did not install both agents"; exit 1; }
 echo "✓ install.sh installs both agents"
+
+# Workflow: UI tasks get the mockup stage before approval; agent routes to ui-agent.
+WF=skills/dev-bugfix-workflow/SKILL.md
+m=$(grep -n 'run `## UI tasks` stage `mockup`' "$WF" | head -1 | cut -d: -f1)
+g=$(grep -n 'Automated review gates' "$WF" | head -1 | cut -d: -f1)
+h=$(grep -n 'Human review and approval' "$WF" | head -1 | cut -d: -f1)
+{ [ -n "$m" ] && [ "$m" -lt "$g" ] && [ "$g" -lt "$h" ]; } || { echo "✗ mockup stage must come before gates and approval"; exit 1; }
+grep -q '^## UI tasks' "$WF" || { echo "✗ workflow lacks UI tasks section"; exit 1; }
+jq -e '.prompt | contains("ui-agent") and contains("stage `mockup`")' agents/superbuilder.json >/dev/null \
+  || { echo "✗ superbuilder prompt does not route UI tasks"; exit 1; }
+[ -f docs/adr/0017-ui-agent-and-framework-default.md ] || { echo "✗ ADR-0017 missing"; exit 1; }
+echo "✓ workflow orders mockup before gates and approval; agent routes UI tasks"

@@ -43,7 +43,7 @@ everyday product UI to `refactoring-ui`. The lens map keeps that boundary.
 | `scripts/install.sh` | Install `superbuilder.json` and `ui-agent.json` |
 | `skills/dev-bugfix-workflow/SKILL.md` | UI branch: when to call `ui-agent` |
 | `agents/superbuilder.json` | Routing sentence and `spawn_run` use for UI stages |
-| `docs/adr/0016-ui-agent-and-framework-default.md` | Decision record |
+| `docs/adr/0017-ui-agent-and-framework-default.md` | Decision record |
 
 ## 4. Data flow
 1. Research marks the task UI. Signals: screen, page, component, layout, form,
@@ -63,7 +63,7 @@ report. It needs a sub-agent tool, else the report opens with
 `⚠ DEGRADED: single-context (<reason>)`. The launcher downloads its binary on
 first use and verifies it against `engine-checksums.txt`. If it fails after one
 try, the review proceeds without it and records the failure. The download is a
-supply-chain step; ADR-0016 records it.
+supply-chain step; ADR-0017 records it.
 
 ## 5. Error and edge behavior
 - Skill missing from the store: `ui-agent` runs `sh scripts/fetch-deps.sh`,
@@ -82,7 +82,7 @@ supply-chain step; ADR-0016 records it.
   `resources`. A contract test reads all three and fails on any difference.
 - Third-party skills follow `main` of each source repo, as the existing
   dependencies do (ADR-0004). A changed upstream skill changes agent behavior.
-  ADR-0016 records this as an accepted risk. Pinning by commit is a later task.
+  ADR-0017 records this as an accepted risk. Pinning by commit is a later task.
 - `ui-agent` gets file, shell, web and browser tools. It does not get
   `spawn_run`, so it cannot start more agents.
 

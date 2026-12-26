@@ -18,6 +18,8 @@ Everything superbuilder needs lives in this repository.
 | `skills/codebase-creation/` | scaffolding skill for new codebases; asks for the repository name first and proposes the product name when final |
 | `skills/example-skill/`, `skills/kiro-spec-best-practices/` | starter skill shape; distilled Kiro spec best practices |
 | `agents/superbuilder.json` | main agent definition: fresh clone per task/PR, task intake, bug/development routing, spec-writer rule, PR delivery and durable memory |
+| `agents/ui-agent.json` | UI agent: mockup, review gate, implement and screen-review stages for UI tasks |
+| `skills/ui-design/` | lens map (looks, ease, stand out, review), UI stage procedures, impeccable recipe, framework default |
 | `agents/sr-engineer.json` | senior-engineer reviewer agent definition used by the review gate |
 | `scripts/install.sh` | one-command installer: fetches dependencies, syncs skills, installs the agent definition with backup and `KIRO_AGENTS_DIR` override |
 | `scripts/fetch-deps.sh` | clones or pulls every external source into gitignored `.deps/`, syncs repo-authored and external skills into the crew store, installs the graphify CLI |
