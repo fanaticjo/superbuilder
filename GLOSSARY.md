@@ -70,3 +70,12 @@
   lesson saved with `learn_add`. Secrets and one-off task details are excluded.
 - **AWS context**: `docs/aws-context.md`, the AWS Agent Toolkit for AWS MCP
   servers and skills plus AWS prescriptive-guidance links.
+- **UI task**: a task that changes what a person sees or does on a screen. A UI
+  bug fix is a UI task. It adds the stages in `skills/ui-design/SKILL.md`.
+- **lens**: the set of skills for one design goal (looks, ease of use, standing
+  out, review), listed in `skills/ui-design/SKILL.md`.
+- **mockup**: a clickable, static version of the screens, written before spec
+  approval in `.kiro/specs/<name>/mockup/`.
+- **UI review gate**: the `ui-design` review stage on the mockup: `lean-ux`,
+  `steve-jobs-design-review`, `ui-ux-pro-max`, `impeccable` and the framework
+  tradeoff check.

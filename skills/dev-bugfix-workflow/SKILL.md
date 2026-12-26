@@ -48,8 +48,11 @@ flowchart TD
     RootCause -->|Yes| Analyze[4B. Root cause analysis<br/>cite graph]
     RootCause -->|No| WriteSpec[5. Load spec-writer<br/>write requirements/design/tasks]
     Analyze --> WriteBugfix[5. Load spec-writer<br/>write bugfix.md]
-    WriteSpec --> Review[6. Review gates<br/>grill-with-docs, sr-engineer,<br/>design-quality-review, ponytail, asd-ste100]
-    WriteBugfix --> Review
+    WriteSpec --> IsUI{UI task?}
+    WriteBugfix --> IsUI
+    IsUI -->|Yes| Mockup[5a. ui-agent<br/>UI design + clickable mockup]
+    IsUI -->|No| Review
+    Mockup --> Review[6. Review gates<br/>grill-with-docs, sr-engineer,<br/>design-quality-review, ponytail, asd-ste100<br/>+ UI review gate for UI tasks]
     Review --> Approval[7. Approval]
     Approval --> Implement[8. Implement<br/>bug: smallest fix<br/>development: approved tasks]
     Implement --> Tests[9. Tests<br/>bug: 3 test types<br/>development: unit + integration]
@@ -66,6 +69,7 @@ flowchart TD
     style Analyze fill:#fff4e1
     style WriteSpec fill:#fff4e1
     style WriteBugfix fill:#fff4e1
+    style Mockup fill:#fff4e1
     style Review fill:#f5e1ff
     style Approval fill:#e1ffe1
     style Implement fill:#ffe1f5
@@ -93,6 +97,10 @@ flowchart TD
      **Max 3 attempts:** if still cannot reproduce after 3 context requests,
      report that the bug cannot be reproduced and end the workflow. Then
      research using the reproduction evidence.
+   After research, mark the task a **UI task** when it changes what a person
+   sees or does on a screen (screen, page, component, layout, form, style,
+   mockup, accessibility, responsive). A UI bug is a UI task. See
+   `## UI tasks`.
 3. **Build the code graph before the spec.** When a codebase exists, run:
    ```bash
    python3 scripts/graphify_runner.py <project-root>
@@ -122,6 +130,7 @@ flowchart TD
 
    Return to this workflow after the artifacts are written. Do not implement
    before the spec exists.
+   For a UI task, run `## UI tasks` stage `mockup` now, before the gates.
 6. **Automated review gates — run before human review.** Immediately after
    spec-writer returns, run all four gates in order. Do not stop, ask for
    approval, or offer approval options first.
@@ -132,6 +141,7 @@ flowchart TD
      diagrams and API contract source
    - `ponytail`: smallest complete change; name what was skipped
    - `asd-ste100`: one reading per sentence
+   - UI tasks only: the `ui-design` review gate stage on the mockup
 
    Apply accepted findings immediately and re-run the affected gates until they
    pass. Append every verdict and change to the spec's `## Review log`. If a
@@ -143,8 +153,8 @@ flowchart TD
 7. **Human review and approval.** Start this stage only after every automated
    gate passes.
    - Present the spec and its review log to the human.
-   - For a UI-heavy product, present the clickable mockup and its feedback
-     with the spec. Do not ask for final approval before that review.
+   - For a UI task, present the clickable mockup. For a UI-heavy product, also
+     present its feedback. Do not ask for final approval before that review.
    - Treat human document comments as review input. Apply them, re-run the
      affected automated gates, update the review log, and present the spec
      again.
@@ -171,7 +181,8 @@ flowchart TD
 
      Name them `test_bug_<id>_reproduction`, `test_bug_<id>_fix` and
      `test_bug_<id>_regression_<scenario>`.
-10. **Post-implementation passes.** Run `ponytail`,
+10. **Post-implementation passes.** For a UI slice, run `## UI tasks` stage
+    `screen-review` first. Then run `ponytail`,
     `design-quality-review` and `thermo-nuclear-code-quality-review` over the
     diff. Apply and record findings in the tasks file or `bugfix.md`. The
     design-quality pass checks the actual diff, including contract
@@ -191,6 +202,23 @@ flowchart TD
     Record the final count in the PR and `tasks.md`. Open a pull request from a
     feature branch with one squashed commit. Never push directly to a
     protected mainline.
+
+## UI tasks
+
+A UI task adds four stages. The superbuilder agent starts `ui-agent` for each,
+passing the task, the spec path and the stage name. `ui-agent` follows the
+`ui-design` skill. If no sub-agent can start, run the stage in this session by
+reading `ui-design`, and record `run in-session`.
+
+| Stage | When | Result |
+|---|---|---|
+| `mockup` | after spec-writer, before the gates | `## UI design` in `design.md` and a clickable mockup in `.kiro/specs/<name>/mockup/` |
+| `review-gate` | with the gates; again after each mockup change | findings applied and logged in `## Review log` |
+| `implement` | after human approval | one UI slice per PR, from the approved mockup |
+| `screen-review` | after each UI slice or UI bug fix | impeccable and lens review of the running screen |
+
+The component framework default is in ADR-0017. Another framework needs a
+`## Tradeoffs` row that names the default.
 
 ## Human collaboration loop
 
@@ -253,6 +281,8 @@ tasks.
 - Bug fixes carry 3 test types: reproduction, fix validation, regression.
 - Development tasks carry unit tests and integration tests for functional use
   cases.
+- A UI task runs the `mockup` stage before the gates and gets human approval of
+  the mockup before any UI code.
 - Review gates before merge.
 - Automated review gates run before human review, never after an approval request.
 - Human comments trigger another automated review pass before implementation.

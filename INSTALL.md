@@ -34,6 +34,7 @@ The install script:
 - Syncs external skills into the same store
 - Installs the graphify CLI (`graphifyy` package)
 - Installs `agents/superbuilder.json` into `~/.kiro/agents/`
+- Installs `agents/ui-agent.json` into `~/.kiro/agents/` and the UI skills (`ui-design` plus 11 third-party skills) into the skills store
 - Backs up an existing agent file before replacing it
 
 Set `KIRO_AGENTS_DIR` to install the agent somewhere else, or `KIROCREW_SKILLS`
