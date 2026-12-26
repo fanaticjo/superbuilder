@@ -38,6 +38,11 @@ https://github.com/cursor/plugins|cursor-plugins|thermos/skills/thermos thermos/
 https://github.com/mattpocock/skills|mattpocock-skills|skills/engineering/tdd skills/engineering/pr skills/engineering/research skills/engineering/triage skills/engineering/grill-with-docs skills/engineering/domain-modeling skills/productivity/grill-me skills/productivity/grilling
 https://github.com/danyuchn/asd-ste100-skill|asd-ste100-skill|
 https://github.com/aws/agent-toolkit-for-aws|aws-agent-toolkit|
+https://github.com/jaywilburn/refactoring-ui-skill|refactoring-ui-skill|skills/refactoring-ui
+https://github.com/wondelai/skills|wondelai-skills|web-typography ux-heuristics design-everyday-things microinteractions top-design lean-ux steve-jobs-design-review
+https://github.com/dickwu/apple-design-skill|apple-design-skill|plugin/skills/apple-design
+https://github.com/nextlevelbuilder/ui-ux-pro-max-skill|ui-ux-pro-max-skill|.claude/skills/ui-ux-pro-max
+https://github.com/pbakaus/impeccable|impeccable|plugin/skills/impeccable
 '
 
 sync_skill() {
