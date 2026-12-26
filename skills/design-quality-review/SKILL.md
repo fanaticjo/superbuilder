@@ -67,6 +67,14 @@ tool, not a target.
 12. **Data model and diagrams.** Require an ER diagram and C4 context,
     container, component and detailed-flow diagrams. Challenge redundant
     tables, duplicate state and unclear names.
+13. **Named values.** Replace magic values with named constants or a dedicated
+    SQL/constants class. Check SQL, claim names, routes, messages, header
+    names, key prefixes, attribute names, limits and batch sizes. Check tests
+    too.
+14. **Native platform features.** Before custom pagination, key encoding,
+    retries, mapping or a wrapper, check the platform's native API. Use the
+    native feature or document the concrete limitation that blocks it. A
+    wrapper that only renames a native call is a finding.
 
 ## Java and AWS checks
 
@@ -76,6 +84,10 @@ tool, not a target.
 - Prefer the DynamoDB Enhanced Client for typed item mapping. Justify any
   low-level `AttributeValue` mapping with a concrete limitation.
 - Check that every list operation follows the API pagination contract.
+- Use native DynamoDB paging: `Limit` with `LastEvaluatedKey` and
+  `ExclusiveStartKey`, or the Enhanced Client's `Page` and `Paginated` APIs.
+  Serialize the key only for HTTP, using the SDK's own JSON. Do not write a
+  custom pagination loop or key format without a documented limitation.
 - Check multi-item invariants for transactions or another atomic mechanism.
 - Check new public methods for contract comments and magic values for named
   constants.

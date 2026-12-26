@@ -47,9 +47,10 @@ fresh clone (even when a local codebase exists)
   -> shared: human review and approval
   -> shared: implementation, one functional slice at a time
   -> tests: bug 3 types; development unit + integration
-  -> shared: ponytail + design-quality + thermo-nuclear passes
+  -> shared: per-PR review bundle
+  -> ponytail-review + design-quality + both thermo-nuclear reviews + sr-engineer
   -> PR budget: target 200 changed lines, hard cap 300 including tests
-  -> feature branch -> one squashed commit -> pull request
+  -> feature branch -> one squashed commit -> pull request to main
 ```
 
 ## Commands
@@ -58,7 +59,7 @@ fresh clone (even when a local codebase exists)
 sh scripts/install.sh                    # install dependencies, skills and the agent
 sh scripts/fetch-deps.sh                 # refresh dependencies and skills only
 python3 scripts/graphify_runner.py .     # build graphify-out/ for this repo
-python3 scripts/pr_budget.py origin/main # check changed lines including tests
+python3 scripts/pr_budget.py main     # check changed lines including tests
 python3 -m pytest                        # unit + integration tests
 bash tests/test_agent_definition.sh      # agent and workflow contract checks
 ```
@@ -68,7 +69,10 @@ bash tests/test_agent_definition.sh      # agent and workflow contract checks
 - Clone the codebase into a fresh workspace for every new task and every new
   PR, even when it already exists locally. Do not reuse an old checkout.
 - Never push directly to `main`, `master` or `mainline`. Use a feature branch
-  and a pull request.
+  and a pull request that targets the protected default branch, never another
+  feature branch.
+- Start each slice from the latest default branch. After a merge, rebase the
+  remaining work and confirm the PR diff contains only its own slice.
 - Keep one commit per pull request. Squash review revisions into that commit
   and update the PR branch with `git push --force-with-lease`.
 - Plan functional PR slices with their tests. Target 200 changed lines and never
@@ -79,7 +83,9 @@ bash tests/test_agent_definition.sh      # agent and workflow contract checks
 - Run every automated review gate immediately after the spec is written. Apply
   findings before asking for human approval. Human comments trigger another
   automated pass. `design-quality-review` runs at both the spec gate and on the
-  implementation diff.
+  implementation diff. Every PR also runs `ponytail-review`, both
+  thermo-nuclear reviews and `sr-engineer` on its actual diff, then posts the
+  verdicts.
 - For a new codebase, ask for the repository name after spec approval and before
   scaffolding. If the product name is final, propose it and ask for confirmation.
 

@@ -178,6 +178,8 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 | T18 | Split work into functional slices with a 200-line target and a 300-line hard cap, including tests | one PR per feature/layer; no measured limit; a larger reviewer-chosen limit | small functional slices fit human review and still deliver usable behavior; the script makes the limit measurable and excludes only named generated files (ADR-0014) |
 | T19 | Add design-quality review at the spec gate and on the implementation diff | rely on ponytail and thermo-nuclear alone; review only the final diff; require patterns everywhere | the mdquip review showed that size and generic maintainability checks miss contract duplication, class responsibility and canonical SDK choices; a dedicated gate makes those checks explicit without forcing patterns (ADR-0015) |
 | T20 | Add product-vision and design-evidence checks before approval | write the spec first; rely on verbal architecture; commit to unverified compatibility or deployment claims | the Onward vision review exposed scope gaps, missing diagrams, unclear access storage, deployment-cost questions and unverified generator compatibility; early mockups, diagrams and spikes make those decisions reviewable (ADR-0016) |
+| T21 | Require every PR to target the default branch and pass the per-PR review bundle | stacked PRs against feature branches; review only the spec; rely on human review to find code issues | mdquip and Onward showed cumulative diffs, duplicate review work and repeated findings; a main-branch base, a fresh slice branch and five reviews on the actual PR diff catch them before human review (ADR-0018) |
+| T22 | Require named values and native platform features | magic values; custom pagination, key formats and wrappers without a platform limitation | Onward repeated SQL/claim constants, and mdquip built a custom page-token format despite native DynamoDB paging; named values and native APIs keep the code smaller and clearer (ADR-0018) |
 
 Simpler-design check (thermo-nuclear style, applied at design time): shared
 intake and one spec-writer remove duplicated rules instead of adding a new
@@ -320,3 +322,12 @@ needed.
   check: these are checks in existing skills, not a new service or skill.
   Thermo-nuclear check: spec-writer stays artifact-only and the workflow owns
   research, mockups and spikes. Verdict: APPROVE.
+- PR delivery and review discipline (ADR-0018), 2026-12-26: mdquip and Onward
+  showed cumulative PR diffs, feature-branch bases and repeated findings.
+  Every PR now targets the default branch, starts from its latest version and
+  contains only its own slice. Each PR runs `ponytail-review`,
+  `design-quality-review`, both thermo-nuclear reviews and `sr-engineer` on
+  the actual diff, then posts the verdicts. Named constants and native
+  platform features are explicit design checks. Ponytail check: one review
+  bundle replaces ad-hoc review requests. Thermo-nuclear check: the rule uses
+  existing skills and adds no new service. Verdict: APPROVE.

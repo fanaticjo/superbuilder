@@ -56,7 +56,7 @@ flowchart TD
     Review --> Approval[7. Approval]
     Approval --> Implement[8. Implement<br/>bug: smallest fix<br/>development: approved tasks]
     Implement --> Tests[9. Tests<br/>bug: 3 test types<br/>development: unit + integration]
-    Tests --> Post[10. Post-implementation passes<br/>ponytail + design-quality + thermo-nuclear]
+    Tests --> Post[10. Per-PR review bundle<br/>ponytail-review + design-quality + both thermo-nuclear reviews + sr-engineer]
     Post --> Document[11. Document and open PR]
     Document --> End([Work complete])
 
@@ -132,7 +132,7 @@ flowchart TD
    before the spec exists.
    For a UI task, run `## UI tasks` stage `mockup` now, before the gates.
 6. **Automated review gates — run before human review.** Immediately after
-   spec-writer returns, run all four gates in order. Do not stop, ask for
+   spec-writer returns, run every gate in order. Do not stop, ask for
    approval, or offer approval options first.
    - `grill-with-docs`: grilling questions and domain-modeling checks
    - `sr-engineer`: architecture and correctness review
@@ -166,8 +166,9 @@ flowchart TD
      the user to confirm it. If the product name is not final, ask what the
      repository should be called. Record the chosen name in `tasks.md` and the
      design, then use `codebase-creation`. Implement one slice from `tasks.md`
-     with its tests. Finish and open its PR before starting the next slice.
-     Never build every layer first and combine them into one large PR.
+     with its tests. Finish, review, and merge its PR before starting the next
+     slice. Never build every layer first and combine them into one large PR.
+     Never open a chain of slices that contain earlier, unmerged slices.
    - **Bug:** change only what causes the defect. No unrelated refactors. Keep
      the fix localized to the smallest blast radius.
 9. **Tests.**
@@ -181,27 +182,42 @@ flowchart TD
 
      Name them `test_bug_<id>_reproduction`, `test_bug_<id>_fix` and
      `test_bug_<id>_regression_<scenario>`.
-10. **Post-implementation passes.** For a UI slice, run `## UI tasks` stage
-    `screen-review` first. Then run `ponytail`,
-    `design-quality-review` and `thermo-nuclear-code-quality-review` over the
-    diff. Apply and record findings in the tasks file or `bugfix.md`. The
-    design-quality pass checks the actual diff, including contract
-    duplication, class responsibility, refactoring smells, pattern fit,
-    canonical platform APIs, pagination, atomicity and public contracts.
+10. **Per-PR review bundle.** Before opening or updating a PR, run every
+    review on the diff against `main`, not on a single local commit:
+    - `ponytail-review`: correctness, safety, load, tests and lean code
+    - `design-quality-review`: structure, constants and native platform APIs
+    - `thermo-nuclear-code-quality-review`: maintainability and abstraction
+    - `thermo-nuclear-review`: security and correctness
+    - `sr-engineer`: architecture and correctness
+
+    Apply accepted findings and re-run the affected review. Record every
+    verdict. After the PR opens or updates, verify its actual diff and post one
+    PR comment with every review, its verdict, its findings and the fixes.
+    Never hand this review work to the human. Never merge with an unresolved
+    finding.
 11. **Document and deliver.** Update the spec with the PR link, commit hash,
     proving tests and follow-up work. After the final squashed commit and before
     pushing, run:
     ```bash
-    python3 <superbuilder-repo>/scripts/pr_budget.py <base-branch>
+    python3 <superbuilder-repo>/scripts/pr_budget.py main
     ```
     The count is additions plus deletions, including unit and integration
     tests. Target 200 changed lines and never exceed 300. Only reproducible
     generated files can be excluded with repeated `--exclude PATH` arguments;
     name every exclusion in the PR. If the count exceeds 300, stop and split
     the work into smaller functional slices. Never exclude tests to fit.
-    Record the final count in the PR and `tasks.md`. Open a pull request from a
-    feature branch with one squashed commit. Never push directly to a
-    protected mainline.
+    Record the final count in the PR and `tasks.md`.
+
+    Open the PR with `gh pr create --base main`. After opening or updating it,
+    verify the target and the actual diff:
+    ```bash
+    gh pr view <number> --json baseRefName,additions,deletions,changedFiles
+    ```
+    `baseRefName` must be `main` (or the repository's protected default
+    branch). The diff against `main` must contain only this slice. If the base
+    is another feature branch, retarget it. If earlier slices are in the diff,
+    rebase or cherry-pick this slice onto a fresh branch from `main`. Never
+    rely on a per-commit line count.
 
 ## UI tasks
 
@@ -261,7 +277,11 @@ tasks.
 - Start every new task or PR from a fresh clone, even when a local copy exists.
   Record the source and clone paths. Do not reuse an old checkout.
 - Never push directly to `main`, `master` or `mainline`. Open a pull request
-  from a feature branch.
+  from a feature branch. Every PR targets the protected default branch, never
+  another feature branch.
+- Start each slice from the latest default branch. After any merge, rebase the
+  remaining work onto the new default branch and verify the PR diff contains
+  only its own slice. Never open a chain of unmerged slices.
 - Keep one commit per PR. Squash review revisions into that commit and update
   the PR branch with `git push --force-with-lease origin <feature-branch>`.
 - Split work into functional slices with their own tests. Target 200 changed
@@ -291,6 +311,10 @@ tasks.
 - Automated review gates run before human review, never after an approval request.
 - Human comments trigger another automated review pass before implementation.
 - `design-quality-review` runs at the spec gate and on the implementation diff.
+- Every PR runs the per-PR review bundle and posts its verdict.
+- Every PR targets `main` and contains only its own functional slice.
+- New code uses named constants for magic values and native platform features
+  before custom abstractions.
 - Unchanged behavior verified with the full test suite.
 
 ## AWS work

@@ -44,6 +44,13 @@
   automatically as soon as the spec is written. Findings are applied before
   the human sees the spec. `design-quality-review` also runs on the
   implementation diff.
+- **per-PR review bundle**: the five checks on every PR's actual diff:
+  `ponytail-review`, `design-quality-review`,
+  `thermo-nuclear-code-quality-review`, `thermo-nuclear-review` and
+  `sr-engineer`. The agent applies findings and posts the verdicts.
+- **slice isolation**: a PR branch starts from the latest default branch and
+  its diff contains only that slice. Earlier slices are merged first, never
+  stacked into the next PR.
 - **design-quality review**: the explicit check for refactoring smells, pattern
   fit, class responsibility, duplicated contracts and canonical platform
   abstractions. It uses refactoring.guru and platform documentation. Patterns

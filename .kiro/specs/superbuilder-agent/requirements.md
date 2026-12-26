@@ -261,6 +261,30 @@ whole onboarding.
 - The data model SHALL NOT add redundant tables or duplicate state without a
   documented reason, and SHALL use clear, standard domain terms.
 
+### US-21 Main-branch PR delivery and per-PR reviews
+- Every pull request SHALL target the protected default branch. It SHALL NOT
+  target another feature branch.
+- Each functional slice SHALL start from the latest default branch and contain
+  only its own changes in the diff against that branch.
+- After any merge, the agent SHALL rebase remaining work onto the new default
+  branch and verify the actual PR diff before opening or updating a PR.
+- The agent SHALL run `ponytail-review`, `design-quality-review`,
+  `thermo-nuclear-code-quality-review`, `thermo-nuclear-review` and
+  `sr-engineer` on every PR's actual diff.
+- The agent SHALL apply accepted findings, re-run the affected reviews and post
+  every verdict and fix in the PR. It SHALL NOT hand review work to the human.
+- A PR with an unresolved finding SHALL NOT merge.
+
+### US-22 Named values and native platform features
+- New code SHALL use named constants for magic values, including inline
+  queries, claim names, routes, messages, headers, key names, limits and batch
+  sizes.
+- WHEN a platform provides a native capability THEN the design SHALL use it or
+  document the concrete limitation that prevents its use.
+- A custom pagination loop, key format, mapping layer or wrapper SHALL have a
+  documented native-API limitation. A wrapper that only renames a native call
+  SHALL be removed.
+
 ## 2. Out of scope (non-goals)
 - No hosted service, UI or packaging pipeline in the MVP.
 - No automatic AWS deployment; AWS remains documented context plus a later
