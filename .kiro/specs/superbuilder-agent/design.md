@@ -34,6 +34,8 @@ user task or new PR
 shared: task intake -> fresh clone -> classify
   -> bug only: reproduce
   -> shared: research -> graph context
+  -> new product: vision gap review
+  -> UI-heavy product: clickable mockup review
   -> bug only: root cause
   -> spec-writer writes artifacts (bugfix.md or requirements/design/tasks)
   -> shared: automated review gates, including design-quality-review
@@ -68,7 +70,7 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 | `templates/*.tpl` | the fixed artifact shape: requirements (EARS), design (with `## Tradeoffs`), tasks, bugfix (defect, fix, unchanged behavior, graph context) |
 | `skills/spec-writer/SKILL.md` | Artifact-only writer. Development mode writes `requirements.md`, `design.md` and `tasks.md`; bugfix mode writes `bugfix.md`. It does not research, graphify, review, approve, implement or test. |
 | `skills/dev-bugfix-workflow/SKILL.md` | Complete workflow for development and bug fixes with one bifurcation: shared context/research/graph, review, approval, implementation passes and PR; bug-specific reproduction/root cause, artifact type and test types. Includes a mermaid flow diagram. |
-| `skills/design-quality-review/SKILL.md` | Design and implementation review for refactoring smells, pattern fit, class responsibility, duplicated contracts, canonical platform APIs, pagination, atomicity and public contracts. Includes Java/AWS checks without making patterns mandatory. |
+| `skills/design-quality-review/SKILL.md` | Design and implementation review for refactoring smells, pattern fit, class responsibility, duplicated contracts, canonical platform APIs, pagination, atomicity, public contracts, deployment fit, access models, diagrams and API contract sources. Includes Java/AWS checks without making patterns mandatory. |
 | `skills/codebase-creation/SKILL.md` | scaffolding rules for new codebases created from approved tasks; asks for the repository name first, proposing the product name when final |
 | `agents/superbuilder.json` | main agent definition: fresh clone per task/PR, shared task intake, codebase/knowledge-base questions, bug/development classification, loads `dev-bugfix-workflow` for both task types, uses spec-writer only for artifacts, PR-only delivery and memory rules |
 | `agents/sr-engineer.json` | senior-engineer reviewer agent definition for the review gate; if it is not installed, the workflow runs the same review in-session and records it |
@@ -175,6 +177,7 @@ files under `.kiro/specs/<spec-name>/` plus repo-level `templates/`, `skills/`,
 | T17 | Ask for the repository name before scaffolding a new codebase | infer the name from the product/spec without asking | a confirmed name avoids renaming the repo later; when the product name is final, it is the proposed default (ADR-0013) |
 | T18 | Split work into functional slices with a 200-line target and a 300-line hard cap, including tests | one PR per feature/layer; no measured limit; a larger reviewer-chosen limit | small functional slices fit human review and still deliver usable behavior; the script makes the limit measurable and excludes only named generated files (ADR-0014) |
 | T19 | Add design-quality review at the spec gate and on the implementation diff | rely on ponytail and thermo-nuclear alone; review only the final diff; require patterns everywhere | the mdquip review showed that size and generic maintainability checks miss contract duplication, class responsibility and canonical SDK choices; a dedicated gate makes those checks explicit without forcing patterns (ADR-0015) |
+| T20 | Add product-vision and design-evidence checks before approval | write the spec first; rely on verbal architecture; commit to unverified compatibility or deployment claims | the Onward vision review exposed scope gaps, missing diagrams, unclear access storage, deployment-cost questions and unverified generator compatibility; early mockups, diagrams and spikes make those decisions reviewable (ADR-0016) |
 
 Simpler-design check (thermo-nuclear style, applied at design time): shared
 intake and one spec-writer remove duplicated rules instead of adding a new
@@ -308,3 +311,12 @@ needed.
   Ponytail check: patterns are conditional tools, not required layers.
   Thermo-nuclear check: the new skill has one job and is installed and mapped
   like the other workflow skills. Verdict: APPROVE.
+- Product-vision and design-evidence gate (ADR-0016), 2026-12-25: the Onward
+  vision and spec review exposed scope gaps, missing ER/C4 diagrams, unclear
+  access storage, deployment-cost questions and unverified generator
+  compatibility. Added vision-gap review, mockup review before final spec
+  approval, time-boxed spikes, one API contract source, access and runtime
+  diagrams, deployment-fit tradeoffs, and simple data-model checks. Ponytail
+  check: these are checks in existing skills, not a new service or skill.
+  Thermo-nuclear check: spec-writer stays artifact-only and the workflow owns
+  research, mockups and spikes. Verdict: APPROVE.

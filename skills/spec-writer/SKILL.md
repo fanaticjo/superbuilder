@@ -18,6 +18,8 @@ The calling workflow must supply:
 - The existing codebase path and knowledge-base paths, or a record that none
   exist.
 - Research sources (URLs or paths) and the notes they support.
+- For a new product: the vision, target users, release scope and any available
+  mockup feedback.
 - Graph context (`graphify-out/GRAPH_REPORT.md` and `graph.json`) when a
   codebase exists.
 - For a bug: reproduction evidence, root-cause analysis, current behavior,
@@ -43,17 +45,22 @@ Do not research, run graphify, reproduce the bug, or invent the missing facts.
 3. **Write the artifacts.**
    - Development: requirements use EARS (`WHEN ... THEN the system SHALL ...`).
      The design must contain a `## Tradeoffs` table with choice, alternatives
-     and why the choice wins here, plus a simpler-design check. Tasks map back
-     to requirements and include test commands. Split tasks into functional PR
-     slices, each with one usable result, its unit and integration tests, and a
-     changed-line estimate. Target 200 changed lines and never exceed 300,
-     including tests.
+     and why the choice wins here, plus a simpler-design check. Include an ER
+     diagram and C4 context, container, component and detailed-flow diagrams.
+     Name the API contract source, the access-control source of truth, and the
+     runtime and transaction boundaries. Compare deployment choices on product
+     needs and measured evidence. Tasks map back to requirements and include
+     test commands. Split tasks into functional PR slices, each with one usable
+     result, its unit and integration tests, and a changed-line estimate.
+     Target 200 changed lines and never exceed 300, including tests.
    - Bugfix: fill current behavior, expected behavior, unchanged behavior,
      constraints, context sources and root cause. Cite the reproduction and
      graph evidence.
 4. **Check the shape.** Confirm every requirement has an acceptance criterion,
    every design choice has a real tradeoff, every task has a test, and the
-   bugfix spec cites its evidence. Do not run review gates or approve the spec.
+   bugfix spec cites its evidence. For a new product, confirm the supplied
+   vision gaps and mockup feedback are resolved in the artifacts. Do not run
+   review gates or approve the spec.
 5. **Return control.** Give the artifacts back to the calling workflow. That
    workflow immediately runs the automated review gates. Do not ask for human
    review or approval from this skill.

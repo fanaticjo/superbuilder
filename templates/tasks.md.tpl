@@ -2,6 +2,11 @@
 
 - Repository name: {{name, or existing codebase}}
 
+- [ ] T0. Product evidence (new products only)
+  - [ ] T0.1 Vision gaps resolved: release scope, roles, business rules and non-goals
+  - [ ] T0.2 UI mockup reviewed before final spec approval
+  - [ ] T0.3 Risky library, runtime and deployment claims spiked; versions and results recorded
+
 - [ ] T1. {{functional slice: one usable behavior, not one technical layer}}
   - Functional result: {{what works when this PR lands}}
   - Changed-line estimate: {{N}} including unit and integration tests (max 300)

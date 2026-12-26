@@ -23,6 +23,11 @@
   stages. Every spec artifact is written through `spec-writer`.
 - **research pass**: fact-finding before spec writing; sources are recorded in
   the spec session, not left implicit.
+- **product vision review**: the pre-spec check for a new product's release
+  gaps, role definitions, business rules and non-goals. UI-heavy products also
+  get a clickable mockup review before final spec approval.
+- **design evidence**: the mockups, spikes, diagrams and source-of-truth notes
+  that make a design reviewable before code exists.
 - **follow-up question**: a question asked only when its answer materially
   changes the spec; otherwise a recorded default is used.
 - **graphify**: the Graphify-Labs/graphify engine, installed as the `graphify`

@@ -238,6 +238,29 @@ whole onboarding.
 - Duplicated contracts, mixed responsibilities, bypassed platform abstractions,
   unbounded reads and unprotected multi-write invariants SHALL block approval.
 
+### US-20 Product vision and design evidence
+- WHEN a new product vision is supplied THEN the system SHALL reconcile
+  release scope, role definitions, core business rules and non-goals before
+  writing requirements.
+- WHEN a product has a UI THEN the workflow SHALL present a clickable mockup
+  for human review before final spec approval.
+- WHEN an uncertain library, runtime or deployment claim affects the design
+  THEN the system SHALL run a time-boxed spike and record its versions, tests
+  and results before committing the claim.
+- WHEN the design includes an API THEN it SHALL name one contract source for
+  generated server types, clients and SDKs.
+- WHEN the design includes access control THEN it SHALL name the
+  identity-verification rule, membership and role store, session store and
+  workspace-switching behavior.
+- WHEN the design includes diagrams THEN it SHALL include an ER diagram and
+  C4 context, container, component and detailed-flow diagrams. It SHALL
+  distinguish in-process calls, queues and transaction boundaries.
+- Technology tradeoffs SHALL use product needs, deployment fit, scale,
+  long-term support, team skills and measured evidence. They SHALL NOT use an
+  earlier project's architecture as the baseline.
+- The data model SHALL NOT add redundant tables or duplicate state without a
+  documented reason, and SHALL use clear, standard domain terms.
+
 ## 2. Out of scope (non-goals)
 - No hosted service, UI or packaging pipeline in the MVP.
 - No automatic AWS deployment; AWS remains documented context plus a later
