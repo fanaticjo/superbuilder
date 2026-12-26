@@ -217,6 +217,10 @@ reading `ui-design`, and record `run in-session`.
 | `implement` | after human approval | one UI slice per PR, from the approved mockup |
 | `screen-review` | after each UI slice or UI bug fix | impeccable and lens review of the running screen |
 
+The agent runs every UI review, test and fix itself and reports the result as
+a statement. It never hands a review, a test or a list of fixes to the human.
+The human approves the mockup only.
+
 The component framework default is in ADR-0017. Another framework needs a
 `## Tradeoffs` row that names the default.
 
