@@ -44,3 +44,4 @@
 - [x] T9.14 Split planned work into functional PR slices with tests, enforce a 200-line target and 300-line hard cap with `scripts/pr_budget.py`, record ADR-0014 and extend the contract checks
 - [x] T9.15 Add `design-quality-review` at the spec gate and on the implementation diff, install and map the skill, record ADR-0015 and extend the contract checks
 - [x] T9.16 Add product-vision gap review, mockup-before-approval, time-boxed technical spikes and design evidence for diagrams, deployment, API and access models; record ADR-0016 and extend the contract checks
+- [x] T9.17 Require main-branch-only PRs, isolated slice diffs, a five-review bundle on every PR, named constants and native platform features; record ADR-0018 and extend the contract checks

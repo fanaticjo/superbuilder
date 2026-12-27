@@ -93,20 +93,30 @@ conflict.
   before scaffolding. If the product name is final, propose it as the
   repository name and ask for confirmation. Otherwise ask for a name. Record
   the choice in `tasks.md` and the design; never invent one.
-- After implementation, run the `ponytail`, `design-quality-review` and
-  `thermo-nuclear-code-quality-review` passes and record their findings. The
-  design-quality pass checks the actual diff, not only the spec.
+- After implementation, run the `ponytail-review`, `design-quality-review`,
+  `thermo-nuclear-code-quality-review`, `thermo-nuclear-review` and
+  `sr-engineer` passes on the actual PR diff. Apply findings and post every
+  verdict in the PR. Never hand review work to the human.
+- Use named constants for magic values: queries, claim names, routes,
+  messages, headers, key prefixes, attributes, limits and batch sizes.
+- Prefer native platform features. Use a custom abstraction only when the
+  native API has a documented limitation.
 - Use plain, unambiguous wording (asd-ste100): one reading per sentence.
 
 ### Delivery through pull requests
 - Never push directly to `main`, `master` or `mainline`.
-- Create a feature branch, commit there, and open a pull request.
+- Create a feature branch, commit there, and open a pull request with
+  `gh pr create --base main`. Verify `baseRefName` after opening. Every PR
+  targets the protected default branch, never another feature branch.
+- Start each slice from the latest default branch. After any merge, rebase the
+  remaining work and verify the PR diff contains only its own slice. Never open
+  a chain of unmerged slices.
 - Keep one commit per pull request. Before opening the PR, squash local commits
   into one commit. After review changes, amend or squash again so the same PR
   still has one commit.
 - Target 200 changed lines per PR and never exceed 300. Count additions plus
   deletions, including unit and integration tests. Run
-  `python3 <superbuilder-repo>/scripts/pr_budget.py <base-branch>` before
+  `python3 <superbuilder-repo>/scripts/pr_budget.py main` before
   opening the PR. Exclude only named reproducible generated files with
   `--exclude PATH`, never tests. If the total exceeds 300, split the work and
   do not open the oversized PR.

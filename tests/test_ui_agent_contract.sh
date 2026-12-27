@@ -57,6 +57,8 @@ h=$(grep -n 'Human review and approval' "$WF" | head -1 | cut -d: -f1)
 grep -q '^## UI tasks' "$WF" || { echo "✗ workflow lacks UI tasks section"; exit 1; }
 jq -e '.prompt | contains("ui-agent") and contains("stage `mockup`")' agents/superbuilder.json >/dev/null \
   || { echo "✗ superbuilder prompt does not route UI tasks"; exit 1; }
+jq -e '.prompt | contains("Every PR targets `main`")' agents/ui-agent.json >/dev/null \
+  || { echo "✗ ui-agent does not target main"; exit 1; }
 [ -f docs/adr/0017-ui-agent-and-framework-default.md ] || { echo "✗ ADR-0017 missing"; exit 1; }
 echo "✓ workflow orders mockup before gates and approval; agent routes UI tasks"
 

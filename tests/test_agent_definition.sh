@@ -96,6 +96,9 @@ PROMPT_TERMS=(
     "design-quality-review"
     "vision gaps"
     "ER and C4"
+    "ponytail-review"
+    "thermo-nuclear-review"
+    "baseRefName"
 )
 for term in "${PROMPT_TERMS[@]}"; do
     if ! echo "$PROMPT" | grep -qi "$term"; then
@@ -140,7 +143,7 @@ echo "  ✓ learn_add is allowed"
 # 7b. Check the agent maps the skills its workflow uses
 echo
 echo "Checking skill mappings..."
-MAPPED_SKILLS=("dev-bugfix-workflow" "spec-writer" "codebase-creation" "design-quality-review" "research" "grill-with-docs" "grill-me" "grilling" "domain-modeling" "ponytail" "asd-ste100" "thermo-nuclear-code-quality-review")
+MAPPED_SKILLS=("dev-bugfix-workflow" "spec-writer" "codebase-creation" "design-quality-review" "research" "grill-with-docs" "grill-me" "grilling" "domain-modeling" "ponytail" "ponytail-review" "asd-ste100" "thermo-nuclear-code-quality-review" "thermo-nuclear-review")
 for skill in "${MAPPED_SKILLS[@]}"; do
     if ! jq -e --arg uri "skill://~/.kiro/crew/skills/$skill/SKILL.md" '.resources | index($uri) != null' "$AGENT_FILE" >/dev/null; then
         echo "  ✗ Missing skill mapping: $skill"
@@ -378,6 +381,34 @@ if ! grep -q "US-20 Product vision and design evidence" ".kiro/specs/superbuilde
     echo "  ✗ Requirements missing product-vision evidence"
     exit 1
 fi
+if ! grep -q "US-21 Main-branch PR delivery and per-PR reviews" ".kiro/specs/superbuilder-agent/requirements.md"; then
+    echo "  ✗ Requirements missing main-branch PR discipline"
+    exit 1
+fi
+if ! grep -q "US-22 Named values and native platform features" ".kiro/specs/superbuilder-agent/requirements.md"; then
+    echo "  ✗ Requirements missing native-feature checks"
+    exit 1
+fi
+if ! grep -q "T21 | Require every PR to target the default branch" ".kiro/specs/superbuilder-agent/design.md"; then
+    echo "  ✗ Design missing PR-delivery tradeoff"
+    exit 1
+fi
+if ! grep -q "T22 | Require named values and native platform features" ".kiro/specs/superbuilder-agent/design.md"; then
+    echo "  ✗ Design missing native-feature tradeoff"
+    exit 1
+fi
+if [ ! -f "docs/adr/0018-pr-delivery-and-review-discipline.md" ]; then
+    echo "  ✗ ADR-0018 is missing"
+    exit 1
+fi
+if ! grep -q "Per-PR review bundle" "$BUGFIX_SKILL"; then
+    echo "  ✗ Workflow lacks the per-PR review bundle"
+    exit 1
+fi
+if ! grep -q "Native platform features" "$SKILLS_DIR/design-quality-review/SKILL.md"; then
+    echo "  ✗ Design-quality review does not check native features"
+    exit 1
+fi
 if ! grep -q "T20 | Add product-vision and design-evidence checks" ".kiro/specs/superbuilder-agent/design.md"; then
     echo "  ✗ Design missing product-vision evidence tradeoff"
     exit 1
@@ -440,6 +471,8 @@ echo "  • PR-only delivery uses one squashed commit per PR"
 echo "  • Functional PR slices include tests and stay within 300 changed lines"
 echo "  • Design-quality review checks patterns, refactoring and platform APIs"
 echo "  • Product vision, mockups and spikes feed the design before approval"
+echo "  • Every PR targets main, contains one slice and passes five reviews"
+echo "  • Named constants and native platform features replace custom machinery"
 echo "  • learn_add is available for durable lessons"
 echo
 echo "The agent can:"
