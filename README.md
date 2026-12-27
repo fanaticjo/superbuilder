@@ -1,105 +1,159 @@
-# superbuilder
+<h1 align="center">superbuilder</h1>
 
-A repo-local autonomous development agent: start with a task, gather codebase
-and knowledge-base context, decide whether it is a bug fix or a development
-task, research, build a code graph, write the right spec from templates, pass
-review gates, then implement with tests and deliver through a pull request.
-Everything superbuilder needs lives in this repository.
+<p align="center">
+  <b>An autonomous development agent that engineers from a code graph, not from a prompt.</b><br />
+  Give it a feature or a bug. It researches, maps your code, writes the spec, designs the UI,
+  builds it in small pull requests, and has a panel of reviewers check every step.
+</p>
 
-## Repo map
+<p align="center">
+  <a href="#install">Install</a> ·
+  <a href="#what-it-does">What it does</a> ·
+  <a href="#graph-first-not-prompt-first">Graph first</a> ·
+  <a href="#how-a-task-ships">How a task ships</a> ·
+  <a href="#ui-work">UI work</a> ·
+  <a href="#review-agents">Reviewers</a>
+</p>
 
-| Path | Holds |
+<p align="center">
+  <img src="https://img.shields.io/badge/Kiro%20Crew-agent-blue" alt="Kiro Crew agent" />
+  <img src="https://img.shields.io/badge/Agent%20Skills-compatible-2563eb" alt="Agent Skills compatible" />
+  <img src="https://img.shields.io/badge/delivery-pull%20requests%20only-brightgreen" alt="Delivery: pull requests only" />
+  <img src="https://img.shields.io/badge/PR%20size-%E2%89%A4300%20lines-orange" alt="PR size at most 300 lines" />
+</p>
+
+**superbuilder is an autonomous agent for Kiro Crew.** Hand it a development task or a bug and it runs the whole job: intake, research, a code graph of your repository, a reviewed spec, a clickable UI mockup when the task has a screen, implementation with tests, and a stack of small pull requests. It never pushes to `main`.
+
+What you get:
+
+- **A spec before code.** `requirements.md`, `design.md` and `tasks.md` for features, `bugfix.md` for bugs, all written from templates in this repo.
+- **Decisions grounded in a graph.** The agent builds a knowledge graph of your codebase first, then cites graph nodes, call paths and files in the spec and in the root cause.
+- **One workflow, two task types.** Bugs and features share the same research, review, implementation and delivery. Bugs add reproduction and root-cause analysis.
+- **UI that is designed, then built.** A separate `ui-agent` makes a clickable mockup, reviews it, builds the screens and reviews them again, without waiting for you.
+- **Reviewers that run on every PR.** Spec gates run before you read the spec. A review bundle runs on the actual diff of every pull request.
+- **Small, reviewable pull requests.** Target 200 changed lines, hard cap 300, tests included. One squashed commit each, always targeting `main`.
+
+## See it in action
+
+![superbuilder demo: task, graph, five review gates, small pull request](assets/demo/superbuilder-pixel.gif)
+
+Full videos with sound: [pixel-art cut](assets/demo/superbuilder-pixel.mp4) · [plain landscape](assets/demo/superbuilder.mp4) · [plain vertical](assets/demo/superbuilder-vertical.mp4). Music: Sascha Ende, [ende.app](https://ende.app) (CC BY 4.0).
+
+## What it does
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### Build a feature
+
+```text
+"Add shareable task links to the app"
+```
+
+Intake, research, graph, `requirements.md`, `design.md` (with tradeoffs and diagrams), `tasks.md`, review gates, your approval, then one PR per slice with unit and integration tests.
+
+</td>
+<td width="50%" valign="top">
+
+### Fix a bug
+
+```text
+"Saving a note twice duplicates it"
+```
+
+Reproduce first. Build the graph. Find the root cause and cite it. Write `bugfix.md` (current, expected and unchanged behavior). Fix with three kinds of test: reproduction, fix validation and regression.
+
+</td>
+</tr>
+</table>
+
+## Graph first, not prompt first
+
+A prompt-driven agent reads whatever fits in its context and guesses the rest. superbuilder builds a graph of the repository before it writes a single spec line, with the [graphify](https://github.com/Graphify-Labs/graphify) engine.
+
+```mermaid
+flowchart LR
+    Repo[(Your repo)] --> G[graphify]
+    G --> R[GRAPH_REPORT.md]
+    G --> J[graph.json]
+    R --> Spec[Spec and root cause]
+    J --> Spec
+    Spec -->|cites nodes, call paths, files| Review[Review gates]
+```
+
+| Prompt-based agent | superbuilder |
 |---|---|
-| `.kiro/specs/superbuilder-agent/` | this agent's own spec: requirements (EARS), design (with `## Tradeoffs` and `## Review log`), tasks |
-| `templates/` | artifact shapes every new spec copies: requirements, design, tasks, bugfix |
-| `skills/spec-writer/` | artifact-only writer: requirements/design/tasks for development, `bugfix.md` for bugs; no research, graph, review or implementation |
-| `skills/dev-bugfix-workflow/` | complete workflow for development and bug fixes: shared research, graph, review, approval, implementation, tests and PR; bug-specific reproduction, root cause and test types |
-| `skills/design-quality-review/` | explicit design and refactoring review: pattern fit, class responsibility, duplicated contracts and canonical platform APIs |
-| `skills/codebase-creation/` | scaffolding skill for new codebases; asks for the repository name first and proposes the product name when final |
-| `skills/example-skill/`, `skills/kiro-spec-best-practices/` | starter skill shape; distilled Kiro spec best practices |
-| `agents/superbuilder.json` | main agent definition: fresh clone per task/PR, task intake, bug/development routing, spec-writer rule, PR delivery and durable memory |
-| `agents/ui-agent.json` | UI agent: mockup, review gate, implement and screen-review stages for UI tasks |
-| `skills/ui-design/` | lens map (looks, ease, stand out, review), UI stage procedures, impeccable recipe, framework default |
-| `agents/sr-engineer.json` | senior-engineer reviewer agent definition used by the review gate |
-| `scripts/install.sh` | one-command installer: fetches dependencies, syncs skills, installs the agent definition with backup and `KIRO_AGENTS_DIR` override |
-| `scripts/fetch-deps.sh` | clones or pulls every external source into gitignored `.deps/`, syncs repo-authored and external skills into the crew store, installs the graphify CLI |
-| `scripts/graphify_runner.py` | thin runner over the installed graphify engine |
-| `scripts/pr_budget.py` | checks the 200-line target and 300-line hard cap, including tests; generated exclusions must be named |
-| `.deps/` (gitignored) | external clones: graphify, ponytail suite, thermo-nuclear skills, Matt Pocock skills used here, AWS Agent Toolkit |
-| `docs/aws-context.md` | AWS Agent Toolkit MCP context and prescriptive-guidance links |
-| `docs/adr/` | decision records backing the design's tradeoff rows |
-| `GLOSSARY.md`, `AGENTS.md` | shared vocabulary; agent operating rules |
-| `tests/` | runner tests and the agent workflow contract checks |
+| Guesses which files matter | Queries the graph for the files and call paths that matter |
+| Root cause is a plausible story | Root cause cites graph nodes and lines |
+| Spec rests on the chat | Spec rests on the graph, the research notes and the knowledge base you supplied |
 
-## Pipeline
+When no graph is available, the agent says so and cites the reproduction and the supplied sources instead.
 
-```
-fresh clone (even when a local codebase exists)
-  -> shared: task intake -> classify -> research (bug: reproduce first)
-  -> new product: vision gap review
-  -> UI-heavy product: clickable mockup review
-  -> graph context
-  -> bug only: root cause
-  -> spec-writer writes artifacts
-     bug: bugfix.md
-     development: requirements/design/tasks
-  -> shared: automated review gates -> apply findings
-  -> shared: human review and approval
-  -> shared: implementation, one functional slice at a time
-  -> tests: bug 3 types; development unit + integration
-  -> shared: per-PR review bundle
-  -> ponytail-review + design-quality + both thermo-nuclear reviews + sr-engineer
-  -> PR budget: target 200 changed lines, hard cap 300 including tests
-  -> feature branch -> one squashed commit -> pull request to main
+## How a task ships
+
+```mermaid
+flowchart TD
+    A[Fresh clone of your repo] --> B[Task intake]
+    B --> C[Classify: bug or feature]
+    C --> D[Research]
+    D --> G{Bug?}
+    G -->|yes| H[Reproduce]
+    G -->|no| F
+    H --> F[Graph context]
+    F --> R{Bug?}
+    R -->|yes| RC[Root cause]
+    R -->|no| I
+    RC --> I[spec-writer writes the spec]
+    I --> U{UI task?}
+    U -->|yes| M[Clickable mockup]
+    U -->|no| J
+    M --> J[Automated review gates]
+    J --> K[Your approval]
+    K --> L[Implement one slice at a time]
+    L --> N[Per-PR review bundle]
+    N --> O[Pull request to main]
 ```
 
-## Commands
+1. **Fresh clone.** Every task and every PR starts from a new clone. No stale checkout.
+2. **Intake.** It asks for the task, the codebase and any knowledge base, then classifies the work.
+3. **Research and graph.** Sources are recorded. Bugs are reproduced first. The code graph is built before any spec, and bugs get a root cause.
+4. **Spec.** `spec-writer` writes the artifacts and nothing else. Designs carry tradeoffs, an ER diagram and C4 diagrams.
+5. **Gates, then you.** Five automated reviews run and their findings are applied before you see the spec. Your comments trigger another pass.
+6. **Slices.** Each slice is a PR of at most 300 changed lines with its tests, rebased on the latest `main`.
+7. **Delivery.** Feature branch, one squashed commit, PR to `main`. Review fixes are folded into that commit and force-pushed with lease.
 
-```zsh
-sh scripts/install.sh                    # install dependencies, skills and the agent
-sh scripts/fetch-deps.sh                 # refresh dependencies and skills only
-python3 scripts/graphify_runner.py .     # build graphify-out/ for this repo
-python3 scripts/pr_budget.py main     # check changed lines including tests
-python3 -m pytest                        # unit + integration tests
-bash tests/test_agent_definition.sh      # agent and workflow contract checks
-```
+## UI work
 
-## Working rules
+The `ui-agent` runs four stages for any task that changes what a person sees: **mockup**, **review gate**, **implement**, **screen review**. It applies one set of lenses to every screen.
 
-- Clone the codebase into a fresh workspace for every new task and every new
-  PR, even when it already exists locally. Do not reuse an old checkout.
-- Never push directly to `main`, `master` or `mainline`. Use a feature branch
-  and a pull request that targets the protected default branch, never another
-  feature branch.
-- Start each slice from the latest default branch. After a merge, rebase the
-  remaining work and confirm the PR diff contains only its own slice.
-- Keep one commit per pull request. Squash review revisions into that commit
-  and update the PR branch with `git push --force-with-lease`.
-- Plan functional PR slices with their tests. Target 200 changed lines and never
-  exceed 300, including tests. Run `scripts/pr_budget.py` before opening a PR.
-  Exclude only named reproducible generated files, never tests.
-- Save durable corrections, preferences and important lessons with `learn_add`.
-  Keep project decisions in specs and ADRs.
-- Run every automated review gate immediately after the spec is written. Apply
-  findings before asking for human approval. Human comments trigger another
-  automated pass. `design-quality-review` runs at both the spec gate and on the
-  implementation diff. Every PR also runs `ponytail-review`, both
-  thermo-nuclear reviews and `sr-engineer` on its actual diff, then posts the
-  verdicts.
-- For a new codebase, ask for the repository name after spec approval and before
-  scaffolding. If the product name is final, propose it and ask for confirmation.
+| Goal | Skills |
+|---|---|
+| Looks | `refactoring-ui`, `web-typography` |
+| Ease of use | `ux-heuristics`, `design-everyday-things`, `apple-design` |
+| Stand out | `microinteractions`, `top-design` for named showpiece screens |
+| Review | `lean-ux`, `steve-jobs-design-review`, `ui-ux-pro-max`, `impeccable` |
 
-## External sources
+The agent runs the critique, the audit and the fixes itself, tests each viewport and state with Playwright, and reports. You approve the mockup.
 
-Nothing third-party is copied into this repository. `scripts/fetch-deps.sh`
-maintains them: Graphify-Labs/graphify (engine, installed from PyPI as
-`graphifyy`), the ponytail suite, the thermo-nuclear review skills, the Matt
-Pocock skills this pipeline uses, asd-ste100, and the AWS Agent Toolkit
-context clone. Re-run it to refresh; upstream commits are the changelog.
+## Review agents
 
-## Installing and using superbuilder
+| Reviewer | Looks for | Runs on |
+|---|---|---|
+| `sr-engineer` | Untestable requirements, strawman tradeoffs, tasks without requirements, test claims without a command | Spec, PR diff |
+| `grill-with-docs` | Gaps and contradictions in the plan, recorded in ADRs and the glossary | Spec |
+| `design-quality-review` | Refactoring smells, pattern fit, duplicated contracts, magic values, missing native platform APIs | Spec, PR diff |
+| `ponytail-review` | Correctness, safety, load, untested risk, lines that are not needed | Spec, PR diff |
+| `thermo-nuclear-review` | Bugs, breaking changes and security issues on the branch | PR diff |
+| `thermo-nuclear-code-quality-review` | Abstraction quality, giant files, growing condition chains | PR diff |
+| `asd-ste100` | Ambiguous wording in specs and agent text | Spec |
+| `impeccable` and the UI lenses | Design health and accessibility of screens | Mockup, screens |
 
-**Quick start:**
+Reviewers run before you do. Findings are applied, the affected review runs again, and every verdict goes into the spec's `## Review log` or the PR.
+
+## Install
+
+You need Kiro Crew, `git`, `python3` and `gh`.
 
 ```bash
 git clone https://github.com/fanaticjo/superbuilder.git
@@ -108,23 +162,53 @@ sh scripts/install.sh
 kiro-cli chat --agent superbuilder
 ```
 
-Then give it a development task or a bug. It asks for codebase and
-knowledge-base context, classifies the task, and loads `dev-bugfix-workflow` for
-both task types. The workflow calls `spec-writer` only to write specs. You do
-not need to name either skill.
+`install.sh` clones the external skills into `.deps/`, syncs them and the repo's own skills into `~/.kiro/crew/skills/`, installs the graphify CLI, and installs `superbuilder` and `ui-agent` into `~/.kiro/agents/`. An existing agent file is backed up first. See [`INSTALL.md`](INSTALL.md) for dashboard setup, troubleshooting and team onboarding.
 
-See `INSTALL.md` for detailed installation steps, dashboard setup, troubleshooting, and team onboarding.
+**Your first task:** start the agent and say what you want, for example "Fix: sign-out leaves the session cookie behind". You do not need to name a skill.
 
-## Installing skills elsewhere
+## Commands
 
-`sh scripts/fetch-deps.sh` installs the repo-authored pipeline skills into the
-crew store automatically. Use `--repo-skills-only` to refresh just those skills
-without fetching external sources:
-
-```bash
-sh scripts/fetch-deps.sh --repo-skills-only
+```zsh
+sh scripts/install.sh                    # dependencies, skills and agents
+sh scripts/fetch-deps.sh                 # refresh dependencies and skills only
+python3 scripts/graphify_runner.py .     # build graphify-out/ for this repo
+python3 scripts/pr_budget.py main        # check changed lines, tests included
+python3 -m pytest                        # unit and integration tests
+bash tests/test_agent_definition.sh      # agent and workflow contract checks
 ```
 
-To install a skill by hand, copy or link a folder under `skills/` into
-`/Users/biswajit/.kiro/crew/skills/`; any skills.sh-style consumer can read this
-layout directly.
+## Working rules
+
+- Fresh clone per task and per PR. Never push to `main`; PRs target `main`.
+- One squashed commit per PR, at most 300 changed lines, tests included.
+- Every automated review runs before approval. Human comments trigger another pass.
+
+<details>
+<summary><b>Repo map</b></summary>
+<br />
+
+| Path | Holds |
+|---|---|
+| `agents/superbuilder.json` | Main agent: fresh clone, intake, routing, PR delivery, durable memory |
+| `agents/ui-agent.json` | UI agent: mockup, review gate, implement, screen review |
+| `agents/sr-engineer.json` | Senior-engineer reviewer for specs and diffs |
+| `skills/dev-bugfix-workflow/` | The complete workflow for features and bugs |
+| `skills/spec-writer/` | Writes spec artifacts from templates, nothing else |
+| `skills/ui-design/` | Lens map, UI stage procedures, framework default |
+| `skills/design-quality-review/` | Design and refactoring review |
+| `skills/codebase-creation/` | Scaffolds a new codebase from approved tasks |
+| `templates/` | Requirements, design, tasks and bugfix templates |
+| `scripts/` | `install.sh`, `fetch-deps.sh`, `graphify_runner.py`, `pr_budget.py` |
+| `docs/adr/` | Decision records behind each design tradeoff |
+| `.kiro/specs/` | The specs of superbuilder and ui-agent themselves |
+
+</details>
+
+<details>
+<summary><b>External sources</b></summary>
+<br />
+
+Nothing third-party is copied into this repo. `scripts/fetch-deps.sh` clones each source into the gitignored `.deps/`: graphify, ponytail, the thermo-nuclear reviews, Matt Pocock's skills, asd-ste100, the AWS Agent Toolkit and the UI skills (refactoring-ui, wondelai, apple-design, ui-ux-pro-max, impeccable). Re-run it to refresh.
+
+
+</details>
