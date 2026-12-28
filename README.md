@@ -19,6 +19,7 @@
   <img src="https://img.shields.io/badge/Kiro%20Crew-agent-blue" alt="Kiro Crew agent" />
   <img src="https://img.shields.io/badge/Agent%20Skills-compatible-2563eb" alt="Agent Skills compatible" />
   <img src="https://img.shields.io/badge/delivery-pull%20requests%20only-brightgreen" alt="Delivery: pull requests only" />
+  <img src="https://img.shields.io/badge/license-MIT-yellow" alt="MIT license" />
   <img src="https://img.shields.io/badge/PR%20size-%E2%89%A4300%20lines-orange" alt="PR size at most 300 lines" />
 </p>
 
@@ -212,3 +213,7 @@ Nothing third-party is copied into this repo. `scripts/fetch-deps.sh` clones eac
 
 
 </details>
+
+## License
+
+MIT. See [LICENSE](LICENSE).
