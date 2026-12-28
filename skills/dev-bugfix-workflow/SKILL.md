@@ -175,6 +175,8 @@ flowchart TD
    - **Development:** every implementation unit carries a unit test. Anything
      that crosses components or runs as a process carries an integration test
      that covers the functional use case.
+     When the work calls AWS APIs or adds AWS infrastructure, also run the
+     `aws-emulator-testing` skill before any real deploy.
    - **Bug:** write 3 test types:
      - **Reproduction test:** proves the defect exists before the fix
      - **Fix validation test:** proves the expected behavior now works
