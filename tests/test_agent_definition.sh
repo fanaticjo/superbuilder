@@ -143,7 +143,7 @@ echo "  ✓ learn_add is allowed"
 # 7b. Check the agent maps the skills its workflow uses
 echo
 echo "Checking skill mappings..."
-MAPPED_SKILLS=("dev-bugfix-workflow" "spec-writer" "codebase-creation" "design-quality-review" "research" "grill-with-docs" "grill-me" "grilling" "domain-modeling" "ponytail" "ponytail-review" "asd-ste100" "thermo-nuclear-code-quality-review" "thermo-nuclear-review")
+MAPPED_SKILLS=("dev-bugfix-workflow" "spec-writer" "codebase-creation" "aws-emulator-testing" "design-quality-review" "research" "grill-with-docs" "grill-me" "grilling" "domain-modeling" "ponytail" "ponytail-review" "asd-ste100" "thermo-nuclear-code-quality-review" "thermo-nuclear-review")
 for skill in "${MAPPED_SKILLS[@]}"; do
     if ! jq -e --arg uri "skill://~/.kiro/crew/skills/$skill/SKILL.md" '.resources | index($uri) != null' "$AGENT_FILE" >/dev/null; then
         echo "  ✗ Missing skill mapping: $skill"

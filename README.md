@@ -198,6 +198,7 @@ bash tests/test_agent_definition.sh      # agent and workflow contract checks
 | `skills/ui-design/` | Lens map, UI stage procedures, framework default |
 | `skills/design-quality-review/` | Design and refactoring review |
 | `skills/codebase-creation/` | Scaffolds a new codebase from approved tasks |
+| `skills/aws-emulator-testing/` | Tests AWS code and CDK on AWS Emulator before real AWS |
 | `templates/` | Requirements, design, tasks and bugfix templates |
 | `scripts/` | `install.sh`, `fetch-deps.sh`, `graphify_runner.py`, `pr_budget.py` |
 | `docs/adr/` | Decision records behind each design tradeoff |
