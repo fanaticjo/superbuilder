@@ -317,6 +317,8 @@ tasks.
 - Every PR targets `main` and contains only its own functional slice.
 - New code uses named constants for magic values and native platform features
   before custom abstractions.
+- Static analysis passes before each PR: Checkstyle and SpotBugs for Java,
+  ESLint for TypeScript. Fix findings in code; do not suppress rules to pass.
 - Unchanged behavior verified with the full test suite.
 
 ## AWS work
