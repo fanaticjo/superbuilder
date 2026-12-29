@@ -101,7 +101,8 @@ conflict.
   Checkstyle and SpotBugs. TypeScript uses ESLint. Add them to the build in the
   scaffold slice. The build fails on any violation. Run them before each PR and
   fix findings in code. Never suppress a rule to pass; a suppression needs a
-  one-line reason in the config.
+  one-line reason in the config. The rule sets are in
+  `docs/static-analysis.md`.
 - Use named constants for magic values: queries, claim names, routes,
   messages, headers, key prefixes, attributes, limits and batch sizes.
 - Prefer native platform features. Use a custom abstraction only when the
