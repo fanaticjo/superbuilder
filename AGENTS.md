@@ -93,7 +93,8 @@ conflict.
   before scaffolding. If the product name is final, propose it as the
   repository name and ask for confirmation. Otherwise ask for a name. Record
   the choice in `tasks.md` and the design; never invent one.
-- After implementation, run the `ponytail-review`, `design-quality-review`,
+- Before opening or updating any PR, including docs-only and config-only PRs,
+  run the `ponytail-review`, `design-quality-review`,
   `thermo-nuclear-code-quality-review`, `thermo-nuclear-review` and
   `sr-engineer` passes on the actual PR diff. Apply findings and post every
   verdict in the PR. Never hand review work to the human.
