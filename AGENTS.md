@@ -36,8 +36,10 @@ conflict.
   exist. Record their paths or record that neither exists.
 - Read the task and available context, then classify the work as a bug fix or a
   development task. Ask the user when the type is still unclear.
-- Load the installed `dev-bugfix-workflow` skill for both bug fixes and
-  development tasks. It is the complete workflow for both. Follow its
+- Always load the installed `dev-bugfix-workflow` skill before any work, for
+  both bug fixes and development tasks, however small the change. Never do a
+  "quick edit" outside it.
+  It is the complete workflow for both. Follow its
   development path or bug path. Load `spec-writer` only at the spec-writing step
   to write artifacts. Use `skill_search` to load skills by key. When working
   inside the superbuilder repo, reading `skills/<skill-key>/SKILL.md` directly
