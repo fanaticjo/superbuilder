@@ -23,7 +23,8 @@ inject_on_trigger: false
    - `pyproject.toml` (or the stack's manifest) with the test runner configured;
    - `tests/unit/` and `tests/integration/`;
    - static analysis wired into the build so it fails on violations: Checkstyle
-     and SpotBugs for Java, ESLint for TypeScript;
+     and SpotBugs for Java, ESLint for TypeScript, with the rules in
+     `docs/static-analysis.md` of the superbuilder repo;
    - `AGENTS.md` operating rules and `GLOSSARY.md` first terms;
    - `docs/adr/` for the first settled decision.
 4. Each scaffolded unit gets its unit test in the same change; a runnable entry
