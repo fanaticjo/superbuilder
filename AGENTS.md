@@ -97,6 +97,11 @@ conflict.
   `thermo-nuclear-code-quality-review`, `thermo-nuclear-review` and
   `sr-engineer` passes on the actual PR diff. Apply findings and post every
   verdict in the PR. Never hand review work to the human.
+- Run static analysis in every Java and TypeScript project. Java uses
+  Checkstyle and SpotBugs. TypeScript uses ESLint. Add them to the build in the
+  scaffold slice. The build fails on any violation. Run them before each PR and
+  fix findings in code. Never suppress a rule to pass; a suppression needs a
+  one-line reason in the config.
 - Use named constants for magic values: queries, claim names, routes,
   messages, headers, key prefixes, attributes, limits and batch sizes.
 - Prefer native platform features. Use a custom abstraction only when the
