@@ -49,7 +49,9 @@ Do not research, run graphify, reproduce the bug, or invent the missing facts.
      diagram and C4 context, container, component and detailed-flow diagrams.
      Name the API contract source, the access-control source of truth, and the
      runtime and transaction boundaries. Compare deployment choices on product
-     needs and measured evidence. Tasks map back to requirements and include
+     needs and measured evidence. Take every matrix verdict from `poc.md`.
+     Draw the deployment and technology diagram (design 2a) and fill the
+     runtime fit matrix (2b). Tasks map back to requirements and include
      test commands. Split tasks into functional PR slices, each with one usable
      result, its unit and integration tests, and a changed-line estimate.
      Target 200 changed lines and never exceed 300, including tests.

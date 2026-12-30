@@ -46,7 +46,8 @@ flowchart TD
     ResearchB --> Graph
     Graph --> RootCause{Bug?}
     RootCause -->|Yes| Analyze[4B. Root cause analysis<br/>cite graph]
-    RootCause -->|No| WriteSpec[5. Load spec-writer<br/>write requirements/design/tasks]
+    RootCause -->|No| Poc[4D. POC on the real platform<br/>deploy, test, record results]
+    Poc --> WriteSpec[5. Load spec-writer<br/>write requirements/design/tasks]
     Analyze --> WriteBugfix[5. Load spec-writer<br/>write bugfix.md]
     WriteSpec --> IsUI{UI task?}
     WriteBugfix --> IsUI
@@ -112,6 +113,17 @@ flowchart TD
    why it fails and which inputs trigger it. Cite graph nodes, call paths, files
    and lines. If the graph is unavailable, cite the reproduction and supplied
    sources. Development tasks skip this stage.
+4D. **POC before the design (development only).** Before spec-writer writes
+   `design.md`, build a throwaway proof of concept of the riskiest choices.
+   Use the real framework on the real platform: deploy it, call it, read its
+   logs. For Lambda or any non-server runtime, test the health check, cookies
+   and headers, IAM calls, generated names, account prerequisites and data
+   store behavior. An emulator does not count. Record each result in
+   `.kiro/specs/<name>/poc.md` with versions, commands and verdict, then delete
+   the cloud resources. Use a throwaway stack or account, no real secrets or
+   user data, and a cost cap. Pass `poc.md` to spec-writer. A design choice that the
+   POC disproves is dropped before the design exists. Skip this stage only when
+   every choice runs unchanged in an earlier shipped project; record that.
 5. **Write the spec with spec-writer.** Load the installed `spec-writer` skill
    with `skill_search` (action=read, key=spec-writer). If it is not found, run
    `sh scripts/fetch-deps.sh --repo-skills-only` from the superbuilder repo, or
@@ -149,7 +161,8 @@ flowchart TD
    and record it as `run in-session`. Never skip a gate.
    Before human review, time-box spikes for uncertain library, runtime or
    deployment claims. Record versions, tests and results in the design, and
-   remove fallbacks that the spike disproves.
+   remove fallbacks that the spike disproves. Reject a design whose
+   matrix rows lack a `poc.md` result. See ADR-0019.
 7. **Human review and approval.** Start this stage only after every automated
    gate passes.
    - Present the spec and its review log to the human.
