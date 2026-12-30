@@ -60,6 +60,12 @@ tool, not a target.
     support, team skills, cold starts, connection limits and distributed state.
     Do not use an earlier project's architecture as the baseline. Require a
     measured spike for an uncertain compatibility or performance claim.
+    **Runtime fit.** Require the deployment and technology diagram (design
+    2a) and the runtime fit matrix (2b). Every diagram box needs a matrix row.
+    Each row says how the chosen runtime treats a framework feature (health
+    check, cookies and headers, IAM calls, generated names, limits) and cites a
+    `poc.md` result. A blank row, or one without a POC result, is a finding.
+    Emulators do not check IAM or event formats, so they do not count.
 11. **Access and runtime clarity.** Name the identity-verification rule,
     membership and role store, session store and workspace-switching behavior.
     Link accounts only with provider-verified email. Label in-process calls,

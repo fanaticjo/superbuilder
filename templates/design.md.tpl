@@ -8,6 +8,23 @@
 {{C4: context -> containers -> components -> one detailed flow}}
 {{mark in-process calls, queues and transaction boundaries}}
 
+### 2a. Deployment and technology diagram
+{{C4 deployment view: every selected service, runtime, library and data store, drawn where it runs}}
+{{label each box with its exact product and version, and each arrow with its protocol}}
+{{every box here needs a row in 2b and a row in Tradeoffs}}
+
+### 2b. Runtime fit matrix
+{{one row per framework feature the design relies on, checked against the chosen runtime}}
+| Feature | Needs from runtime | Runtime behavior | POC result and fix |
+|---|---|---|---|
+| {{health check}} | {{what it probes}} | {{what the runtime allows}} | {{ok / change, see poc.md}} |
+| {{cookies, headers}} | {{format in and out}} | {{event format}} | {{ok / change, see poc.md}} |
+| {{IAM calls}} | {{every API the code calls}} | {{role policy}} | {{ok / change, see poc.md}} |
+| {{names, limits, timeouts}} | {{generated names, size, time}} | {{service limits}} | {{ok / change, see poc.md}} |
+| {{account prerequisites}} | {{services, quotas, verification}} | {{account state}} | {{ok / change, see poc.md}} |
+| {{data store behavior}} | {{waits, conflicts, consistency}} | {{real vs local or emulated}} | {{ok / change, see poc.md}} |
+| {{failure visibility}} | {{logs for sign-in and startup errors}} | {{log output}} | {{ok / change, see poc.md}} |
+
 ## 3. Components
 | Component | Responsibility |
 |---|---|
