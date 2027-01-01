@@ -86,3 +86,9 @@
 - **UI review gate**: the `ui-design` review stage on the mockup: `lean-ux`,
   `steve-jobs-design-review`, `ui-ux-pro-max`, `impeccable` and the framework
   tradeoff check.
+- **token bucket**: a rate limiter with a capacity (burst) and a refill rate.
+  A request takes tokens. An empty bucket refuses the request (ADR-0020).
+- **per-caller override**: a configured limit for one person, plan or service
+  that replaces the operation default without a deploy.
+- **outbound limiter**: a token bucket on calls to another service, set below
+  that service's published limit.

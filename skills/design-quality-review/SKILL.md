@@ -81,6 +81,14 @@ tool, not a target.
     retries, mapping or a wrapper, check the platform's native API. Use the
     native feature or document the concrete limitation that blocks it. A
     wrapper that only renames a native call is a finding.
+15. **Rate limiting.** Require design section 2c and check it against
+    ADR-0020, which holds the rules. Fail a design that has no 2c, names no
+    API type, skips the WAF without a tradeoff row, leaves an operation
+    without a configured limiter and per-caller override, uses a fixed window
+    at the application layer without a tradeoff row, leaves polling without a limiter,
+    has no limiter-failure rule and reason for an operation, lists an
+    outbound call without the provider limit, retry budget and breaker, or
+    uses a shared-store bucket without a `poc.md` result.
 
 ## Java and AWS checks
 
