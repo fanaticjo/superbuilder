@@ -51,7 +51,9 @@ Do not research, run graphify, reproduce the bug, or invent the missing facts.
      runtime and transaction boundaries. Compare deployment choices on product
      needs and measured evidence. Take every matrix verdict from `poc.md`.
      Draw the deployment and technology diagram (design 2a) and fill the
-     runtime fit matrix (2b). Tasks map back to requirements and include
+     runtime fit matrix (2b). Fill the rate limiting section (2c, ADR-0020):
+     layers, token bucket limits per operation, per-caller overrides and
+     outbound limits. Tasks map back to requirements and include
      test commands. Split tasks into functional PR slices, each with one usable
      result, its unit and integration tests, and a changed-line estimate.
      Target 200 changed lines and never exceed 300, including tests.

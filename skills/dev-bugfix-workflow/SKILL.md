@@ -149,8 +149,8 @@ flowchart TD
    - `grill-with-docs`: grilling questions and domain-modeling checks
    - `sr-engineer`: architecture and correctness review
    - `design-quality-review`: design choices, refactoring smells, pattern
-     fit, canonical platform abstractions, deployment fit, access model,
-     diagrams and API contract source
+     fit, canonical platform abstractions, deployment fit, rate limiting,
+     access model, diagrams and API contract source
    - `ponytail`: smallest complete change; name what was skipped
    - `asd-ste100`: one reading per sentence
    - UI tasks only: the `ui-design` review gate stage on the mockup

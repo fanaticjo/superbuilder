@@ -25,6 +25,28 @@
 | {{data store behavior}} | {{waits, conflicts, consistency}} | {{real vs local or emulated}} | {{ok / change, see poc.md}} |
 | {{failure visibility}} | {{logs for sign-in and startup errors}} | {{log output}} | {{ok / change, see poc.md}} |
 
+### 2c. Rate limiting (ADR-0020)
+{{API type: REST, HTTP or other. One diagram: caller -> edge -> gateway -> application -> operation, and operation -> outbound limiter -> dependency}}
+| Layer | Tool | Key | Algorithm | Config source | Why chosen, or why skipped |
+|---|---|---|---|---|---|
+| edge | {{WAF rate rules, or none}} | {{IP, header, path}} | {{window seconds, minimum 10}} | {{rule set}} | {{optional: skipped for service-to-service calls}} |
+| gateway | {{gateway throttle}} | {{whole API or route}} | token bucket | {{stack config}} | {{protects quotas}} |
+| application | {{limiter class}} | {{person or service id + operation; IP for no-login routes}} | token bucket | {{reloadable source}} | {{only layer that knows the caller}} |
+
+| Operation | Capacity (burst) | Refill per second | Cost | Per-caller override | If limiter fails: allow or deny, why |
+|---|---|---|---|---|---|
+| {{operation}} | {{n}} | {{n}} | {{1}} | {{who can raise it, where it is set}} | {{allow or deny, reason}} |
+
+- State store and cost per request: {{memory, Redis, DynamoDB; reads and writes per request}}
+- Caps: {{one cap per caller across all operations}}
+- Override source: {{where, who writes it, reload delay, audit log}}
+- Refused request: {{429, Retry-After, error body}}
+- Polling and background traffic: {{own limiter, or none and why}}
+
+| Outbound dependency | Provider limit | Our limit (shared, or limit / N) | Retry rule | Timeout and breaker |
+|---|---|---|---|---|
+| {{service or third party}} | {{published limit}} | {{token bucket below it}} | {{idempotent calls, 429 and 5xx, backoff with jitter, Retry-After, budget}} | {{values}} |
+
 ## 3. Components
 | Component | Responsibility |
 |---|---|
