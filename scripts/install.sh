@@ -10,7 +10,7 @@
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-AGENTS="superbuilder ui-agent"
+AGENTS="superbuilder ui-agent sr-engineer"
 AGENT_DIR="${KIRO_AGENTS_DIR:-$HOME/.kiro/agents}"
 MODE=${1:-}
 
