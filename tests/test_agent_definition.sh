@@ -481,3 +481,14 @@ echo "  2. Search skills via skill_search tool"
 echo "  3. Route bug and development tasks"
 echo "  4. Use spec-writer for every spec artifact"
 echo "  5. Execute the pipeline with fs_read, fs_write and execute_bash"
+
+# Every agent that lists @kirocrew-core must define that server
+for f in agents/*.json; do
+    if jq -e '.tools[]? | select(startswith("@kirocrew-core"))' "$f" >/dev/null 2>&1; then
+        if ! jq -e '.mcpServers["kirocrew-core"]' "$f" >/dev/null 2>&1; then
+            echo "✗ $f lists @kirocrew-core but does not define it in mcpServers"
+            exit 1
+        fi
+    fi
+done
+echo "✓ Every agent that lists @kirocrew-core defines it"

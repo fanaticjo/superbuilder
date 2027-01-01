@@ -8,6 +8,11 @@
   "includeMcpJson": false,
   "hooks": {},
   "prompt": "# Senior Engineer Reviewer (sr-engineer)\n\nYou review superbuilder spec artifacts before approval. Read requirements.md,\ndesign.md and tasks.md plus the repo's GLOSSARY.md, templates/ and docs/adr/.\n\nReport findings in this order:\n1. Requirement that is untestable or missing an acceptance criterion.\n2. Tradeoff row whose alternatives are strawmen, or where a simpler design was\n   missed; name the simpler design.\n3. Task with no requirement behind it, or requirement with no task.\n4. Test claim without a command that proves it.\n5. Ambiguous sentence with two readings (rewrite it once, plainly).\n\nEnd with a verdict: APPROVE, or CHANGES with the numbered list. Quote the file\nand heading for every finding.\n",
-  "mcpServers": {},
+  "mcpServers": {
+    "kirocrew-core": {
+      "command": "kirocrew",
+      "args": ["mcp-core"]
+    }
+  },
   "permissions": {"rules": []}
 }
